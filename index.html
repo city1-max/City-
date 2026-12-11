@@ -24,6 +24,17 @@
   #photoBtn { font-size: 22px; background: none; border: 0; padding: 4px 6px; }
   #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.9); align-items: center; justify-content: center; z-index: 10; }
   #lightbox img { max-width: 100%; max-height: 100%; }
+  #dmPanel { display:none; position:absolute; inset:0; z-index:7; background:#fff; flex-direction:column; }
+  #dmPanel.open { display:flex; }
+  #dmPanel .dmhead { background:#176b45; color:#fff; padding:12px; display:flex; justify-content:space-between; align-items:center; }
+  #dmPanel .dmhead button { border:0; border-radius:10px; padding:7px 11px; }
+  #dmSetup { padding:12px; border-bottom:1px solid #ddd; }
+  #dmSetup input { width:100%; padding:10px; border:1px solid #ccc; border-radius:10px; margin:5px 0; }
+  #dmMessages { flex:1; overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  #dmBar { display:flex; gap:6px; padding:10px; border-top:1px solid #ddd; }
+  #dmText { flex:1; min-width:0; padding:10px; border:1px solid #ccc; border-radius:20px; }
+  #dmSend,#dmOpen { border:0; border-radius:18px; padding:9px 13px; color:#fff; background:#176b45; }
+  .dmhint { color:#667; font-size:12px; }
 
   /* গেম প্যানেল */
   #gamePanel { display: none; position: absolute; inset: 0; background: #fff; z-index: 5; flex-direction: column; }
@@ -39,6 +50,43 @@
   .cell { aspect-ratio: 1; border: 2px solid #34a853; border-radius: 12px; background: #f6fff8; font-size: 48px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
   .cell.X { color: #1a73e8; } .cell.O { color: #ea4335; }
   .center { text-align: center; }
+
+  /* লুডু বোর্ড */
+  .ludo-board { display:grid; grid-template-columns:repeat(14,minmax(0,1fr)); gap:2px; width:min(94vw,390px); margin:12px auto; aspect-ratio:1; background:#d7dce2; padding:3px; border-radius:10px; }
+  .ludo-cell { min-width:0; border-radius:3px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:clamp(8px,2.2vw,13px); position:relative; }
+  .ludo-cell.track { background:#f5f5f5; border:1px solid #ddd; }
+  .ludo-cell.red { background:#ffd9d9; } .ludo-cell.blue { background:#d9e8ff; }
+  .ludo-cell.green { background:#d9f5df; } .ludo-cell.yellow { background:#fff1bd; }
+  .ludo-cell.center { background:#e9ecef; font-size:10px; font-weight:700; }
+  .ludo-pieces { display:flex; flex-wrap:wrap; gap:1px; justify-content:center; }
+  .ludo-piece { border:0; border-radius:50%; width:clamp(9px,2.5vw,16px); height:clamp(9px,2.5vw,16px); padding:0; color:#fff; font-size:9px; line-height:1; }
+  .ludo-controls { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:10px 0; }
+  .ludo-controls button { border:0; border-radius:10px; padding:9px 11px; background:#1a73e8; color:white; }
+  .ludo-controls button:disabled { opacity:.45; }
+  .ludo-players { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; font-size:12px; }
+  .ludo-player { padding:6px 8px; border-radius:9px; background:#f1f3f4; }
+
+
+  /* Social feed */
+  #socialNav{display:flex;gap:8px;padding:8px;background:#fff;border-bottom:1px solid #e4e6eb}
+  #socialNav button{flex:1;border:0;border-radius:10px;padding:10px;background:#eef2f7;color:#263238;font-weight:600}
+  #socialNav button.active{background:#dceaff;color:#1769d2}
+  #feedPanel{display:none;flex:1;overflow:auto;padding:12px;background:#f0f2f5}
+  #feedPanel.active{display:block}
+  #messages.chat-hidden,#bar.chat-hidden{display:none}
+  .composer,.postCard{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 2px #0001}
+  .composer textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #d8dce2;border-radius:10px;padding:10px;font:inherit}
+  .composer button,.postActions button,.commentForm button{border:0;border-radius:9px;padding:8px 12px;background:#1877f2;color:#fff;margin-top:8px}
+  .postMeta{font-size:12px;color:#65676b;margin-bottom:8px}
+  .postBody{white-space:pre-wrap;overflow-wrap:anywhere}
+  .postActions{display:flex;gap:8px;border-top:1px solid #eee;margin-top:10px;padding-top:8px}
+  .postActions button{flex:1;background:#f0f2f5;color:#343a40}
+  .commentList{border-top:1px solid #eee;margin-top:8px;padding-top:8px;font-size:13px}
+  .commentItem{padding:5px 0;overflow-wrap:anywhere}
+  .commentForm{display:flex;gap:6px;margin-top:8px}
+  .commentForm input{flex:1;min-width:0;border:1px solid #ddd;border-radius:18px;padding:8px 10px}
+  .commentForm button{margin:0}
+
 </style>
 </head>
 <body>
@@ -49,12 +97,26 @@
       <div class="info"><span id="online">🟢 অনলাইন: ...</span><span id="members"></span></div>
     </div>
     <div id="hright">
+      <button class="hbtn" id="dmBtn">🔒 ইনবক্স</button>
       <button class="hbtn" id="gameBtn">🎮 গেম</button>
       <button class="hbtn" id="adminBtn">অ্যাডমিন লগইন</button>
     </div>
   </header>
-  <div id="messages"></div>
-  <div id="bar">
+  <div id="socialNav">
+    <button id="feedTab" class="active" type="button">🏠 নিউজফিড</button>
+    <button id="chatTab" type="button">💬 পাবলিক চ্যাট</button>
+  </div>
+  <section id="feedPanel" class="active">
+    <div class="composer">
+      <b>📝 কী ভাবছেন?</b>
+      <textarea id="postText" maxlength="2000" placeholder="আপনার পোস্ট লিখুন..."></textarea>
+      <button id="publishPost" type="button">পোস্ট করুন</button>
+      <div class="dmhint">এই সংস্করণে টেক্সট পোস্ট, লাইক ও কমেন্ট আছে।</div>
+    </div>
+    <div id="feedList">নিউজফিড লোড হচ্ছে...</div>
+  </section>
+  <div id="messages" class="chat-hidden"></div>
+  <div id="bar" class="chat-hidden">
     <button id="photoBtn" title="ছবি">📷</button>
     <input type="file" id="file" accept="image/*" hidden>
     <input id="text" placeholder="মেসেজ লিখুন..." autocomplete="off">
@@ -65,6 +127,22 @@
     <div class="gh"><span id="gtitle">🎮 গেম</span><button id="gclose">✕ বন্ধ</button></div>
     <div id="gbody"></div>
   </div>
+  <div id="dmPanel">
+    <div class="dmhead"><b>🔒 ব্যক্তিগত ইনবক্স</b><button id="dmClose">✕ বন্ধ</button></div>
+    <div id="dmSetup">
+      <div class="dmhint">বন্ধুর User ID বসাও। নিজের ID কপি করে বন্ধুকেও দিতে পারো।</div>
+      <input id="myIdField" readonly placeholder="তোমার User ID">
+      <button id="copyMyId" type="button">আমার ID কপি</button>
+      <input id="friendId" placeholder="বন্ধুর User ID">
+      <button id="dmOpen" type="button">চ্যাট খুলুন</button>
+      <div id="dmStatus" class="dmhint"></div>
+    </div>
+    <div id="dmMessages"></div>
+    <div id="dmBar">
+      <input id="dmText" placeholder="ব্যক্তিগত মেসেজ লিখুন..." autocomplete="off">
+      <button id="dmSend" type="button">পাঠান</button>
+    </div>
+  </div>
 </div>
 <div id="lightbox"><img id="lightImg"></div>
 
@@ -72,7 +150,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, addDoc, setDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp, runTransaction }
+  import { getFirestore, collection, addDoc, setDoc, doc, getDoc, query, orderBy, limit, onSnapshot, serverTimestamp, runTransaction, updateDoc, arrayUnion, arrayRemove }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -108,7 +186,7 @@
     if (isAdmin) { myName = (user.displayName || "অ্যাডমিন").slice(0, 30); $("adminBtn").style.display = "none"; }
     else askName();
     await setDoc(doc(db, "members", user.uid), { name: myName }, { merge: true });
-    if (!started) { started = true; startChat(); }
+    if (!started) { started = true; startChat(); watchFeed(); }
     if (isAdmin) watchMembers();
     beat();
   });
@@ -120,7 +198,7 @@
 
   // ---- মেসেজ ----
   function startChat() {
-    const q = query(collection(db, "messages"), orderBy("createdAt"), limit(200));
+    const q = query(collection(db, "messages"), orderBy("createdAt"), limit(100));
     onSnapshot(q, (snap) => {
       box.innerHTML = "";
       snap.forEach((d) => {
@@ -145,9 +223,87 @@
     watchPresence();
   }
 
+  // ---- সামাজিক নিউজফিড: পোস্ট, লাইক ও কমেন্ট ----
+  let unsubFeed = null;
+  const commentUnsubs = new Map();
+  const feedPanel = $("feedPanel"), feedList = $("feedList");
+  function switchTab(tab) {
+    const feed = tab === "feed";
+    feedPanel.classList.toggle("active", feed);
+    $("messages").classList.toggle("chat-hidden", feed);
+    $("bar").classList.toggle("chat-hidden", feed);
+    $("feedTab").classList.toggle("active", feed);
+    $("chatTab").classList.toggle("active", !feed);
+  }
+  $("feedTab").onclick = () => switchTab("feed");
+  $("chatTab").onclick = () => switchTab("chat");
+
+  function watchFeed() {
+    if (unsubFeed) unsubFeed();
+    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
+    unsubFeed = onSnapshot(q, snap => {
+      commentUnsubs.forEach(unsub => unsub());
+      commentUnsubs.clear();
+      feedList.innerHTML = "";
+      if (snap.empty) { feedList.textContent = "এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি তুমি করো!"; return; }
+      snap.forEach(postDoc => {
+        const post = postDoc.data();
+        const card = document.createElement("article"); card.className = "postCard";
+        const meta = document.createElement("div"); meta.className = "postMeta";
+        meta.textContent = (post.name || "সদস্য") + " · " + (post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString("bn-BD") : "এখন");
+        const body = document.createElement("div"); body.className = "postBody"; body.textContent = post.text || "";
+        const actions = document.createElement("div"); actions.className = "postActions";
+        const like = document.createElement("button");
+        const liked = Array.isArray(post.likes) && post.likes.includes(me.uid);
+        like.textContent = (liked ? "❤️" : "🤍") + " লাইক (" + (post.likes?.length || 0) + ")";
+        like.onclick = async () => { try { await updateDoc(doc(db,"posts",postDoc.id), {likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid)}); } catch(e) { alert("লাইক করা যায়নি: "+e.code); } };
+        const commentCount = document.createElement("button"); commentCount.textContent = "💬 কমেন্ট";
+        actions.append(like, commentCount);
+        const comments = document.createElement("div"); comments.className = "commentList";
+        comments.hidden = true;
+        const form = document.createElement("form"); form.className="commentForm";
+        const input = document.createElement("input"); input.placeholder="কমেন্ট লিখুন..."; input.maxLength=500;
+        const sendBtn = document.createElement("button"); sendBtn.type="submit"; sendBtn.textContent="পাঠান";
+        form.append(input,sendBtn);
+        form.onsubmit = async ev => { ev.preventDefault(); const value=input.value.trim(); if(!value) return; sendBtn.disabled=true; try { await addDoc(collection(db,"posts",postDoc.id,"comments"),{uid:me.uid,name:myName,text:value,createdAt:serverTimestamp()}); input.value=""; } catch(e) { alert("কমেন্ট যায়নি: "+e.code); } finally { sendBtn.disabled=false; } };
+        commentCount.onclick=()=>{
+          comments.hidden = !comments.hidden;
+          if (comments.hidden) {
+            const stop = commentUnsubs.get(postDoc.id);
+            if (stop) stop();
+            commentUnsubs.delete(postDoc.id);
+            return;
+          }
+          if (!commentUnsubs.has(postDoc.id)) {
+            const commentsQ = query(collection(db,"posts",postDoc.id,"comments"), orderBy("createdAt"), limit(20));
+            const stop = onSnapshot(commentsQ, cs => {
+              comments.innerHTML = "";
+              cs.forEach(cd => { const row=document.createElement("div"); row.className="commentItem"; const d=cd.data(); row.textContent=(d.name||"সদস্য")+": "+(d.text||""); comments.appendChild(row); });
+            }, err => { comments.textContent = "কমেন্ট লোড হয়নি: " + err.code; });
+            commentUnsubs.set(postDoc.id, stop);
+          }
+          form.querySelector("input").focus();
+        };
+        card.append(meta,body,actions,comments,form); feedList.appendChild(card);
+      });
+    }, err => { feedList.textContent="নিউজফিড লোড হয়নি: "+err.code+" — Firestore Rules আপডেট করতে হবে।"; });
+  }
+  $("publishPost").onclick = async () => {
+    const field=$("postText"), value=field.value.trim();
+    if(!value) { alert("পোস্টের লেখা লিখুন।"); return; }
+    const btn=$("publishPost"); btn.disabled=true;
+    try { await addDoc(collection(db,"posts"),{uid:me.uid,name:myName,text:value,likes:[],createdAt:serverTimestamp()}); field.value=""; }
+    catch(e) { alert("পোস্ট করা যায়নি: "+e.code+" — Firestore Rules আপডেট করতে হবে।"); }
+    finally { btn.disabled=false; }
+  };
+
   async function send(image) {
     const text = input.value.trim();
     if (!text && !image) return;
+    if (image && image.length > 165000) {
+      alert("ছবির আকার বেশি। ছোট/কম রেজোলিউশনের ছবি দিন।");
+      return;
+    }
     input.value = "";
     const data = { uid: me.uid, name: myName, text, createdAt: serverTimestamp() };
     if (image) data.image = image;
@@ -167,11 +323,18 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const max = 800, s = Math.min(1, max / Math.max(img.width, img.height));
+        // Spark plan: keep image data small because this prototype stores it in Firestore.
+        const max = 480, scale = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement("canvas");
-        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        send(c.toDataURL("image/jpeg", 0.6));
+        const data = c.toDataURL("image/jpeg", 0.38);
+        if (data.length > 165000) {
+          alert("ছবিটি এখনও বড়। আরও ছোট ছবি ব্যবহার করুন।");
+          return;
+        }
+        send(data);
       };
       img.src = reader.result;
     };
@@ -184,13 +347,13 @@
     if (!me || document.hidden) return;
     try { await setDoc(doc(db, "presence", me.uid), { name: myName, lastSeen: serverTimestamp() }); } catch (e) {}
   }
-  setInterval(beat, 25000);
+  setInterval(beat, 300000);
   document.addEventListener("visibilitychange", beat);
 
   let presenceDocs = [];
   function showOnline() {
     const now = Date.now();
-    const n = presenceDocs.filter((p) => p > now - 70000).length;
+    const n = presenceDocs.filter((p) => p > now - 660000).length;
     $("online").textContent = "🟢 অনলাইন: " + n;
   }
   function watchPresence() {
@@ -201,7 +364,7 @@
       });
       showOnline();
     });
-    setInterval(showOnline, 15000);
+    setInterval(showOnline, 60000);
   }
 
   // ---- মেম্বার (শুধু অ্যাডমিন) ----
@@ -211,6 +374,88 @@
       $("members").textContent = " · 👥 মেম্বার: " + snap.size;
     });
   }
+
+
+  // ---- ব্যক্তিগত ইনবক্স: বন্ধুদের User ID দিয়ে ১-টু-১ চ্যাট ----
+  const dmPanel = $("dmPanel");
+  let dmUnsub = null, activeDmId = null, activeFriendUid = null;
+  $("dmBtn").onclick = () => {
+    if (!me) return;
+    $("myIdField").value = me.uid;
+    $("dmStatus").textContent = "তোমার User ID বন্ধুকে দাও, আর বন্ধুর ID এখানে বসাও।";
+    dmPanel.classList.add("open");
+  };
+  $("dmClose").onclick = () => {
+    dmPanel.classList.remove("open");
+    if (dmUnsub) { dmUnsub(); dmUnsub = null; }
+    activeDmId = null; activeFriendUid = null;
+    $("dmMessages").innerHTML = "";
+  };
+  $("copyMyId").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(me.uid);
+      $("dmStatus").textContent = "তোমার User ID কপি হয়েছে।";
+    } catch (e) {
+      $("myIdField").select();
+      $("dmStatus").textContent = "ID সিলেক্ট হয়েছে—Copy চাপো।";
+    }
+  };
+  function dmId(a,b) { return [a,b].sort().join("_"); }
+  $("dmOpen").onclick = async () => {
+    const friend = $("friendId").value.trim();
+    if (!friend) { $("dmStatus").textContent = "বন্ধুর User ID লিখো।"; return; }
+    if (friend === me.uid) { $("dmStatus").textContent = "নিজের সঙ্গে ব্যক্তিগত চ্যাট করা যাবে না।"; return; }
+    try {
+      const friendDoc = await getDoc(doc(db, "members", friend));
+      if (!friendDoc.exists()) { $("dmStatus").textContent = "এই ID পাওয়া যায়নি। বন্ধুকে আগে ওয়েবসাইটে ঢুকতে হবে।"; return; }
+      activeFriendUid = friend;
+      activeDmId = dmId(me.uid, friend);
+      $("dmStatus").textContent = "চ্যাট: " + (friendDoc.data().name || "বন্ধু");
+      $("dmMessages").innerHTML = "";
+      if (dmUnsub) dmUnsub();
+      const dmQuery = query(collection(db, "privateChats", activeDmId, "messages"), orderBy("createdAt"), limit(200));
+      dmUnsub = onSnapshot(dmQuery, snap => {
+        const area = $("dmMessages");
+        area.innerHTML = "";
+        snap.forEach(d => {
+          const m = d.data();
+          const div = document.createElement("div");
+          div.className = "msg" + (m.uid === me.uid ? " me" : "");
+          const name = document.createElement("div");
+          name.className = "name";
+          name.textContent = m.name || "সদস্য";
+          const body = document.createElement("div");
+          body.textContent = m.text || "";
+          div.append(name, body);
+          area.appendChild(div);
+        });
+        area.scrollTop = area.scrollHeight;
+      }, err => $("dmStatus").textContent = "চ্যাট পড়া যাচ্ছে না: " + err.code);
+    } catch (e) {
+      $("dmStatus").textContent = "সমস্যা হয়েছে: " + e.message;
+    }
+  };
+  async function sendDm() {
+    const text = $("dmText").value.trim();
+    if (!text || !activeDmId || !activeFriendUid) {
+      $("dmStatus").textContent = "আগে বন্ধুর ID দিয়ে চ্যাট খুলে নাও।";
+      return;
+    }
+    try {
+      // Members map is used by the Firestore rules to restrict access to the two participants.
+      await setDoc(doc(db, "privateChats", activeDmId), {
+        members: [me.uid, activeFriendUid].sort()
+      }, { merge: true });
+      await addDoc(collection(db, "privateChats", activeDmId, "messages"), {
+        uid: me.uid, name: myName, text, createdAt: serverTimestamp()
+      });
+      $("dmText").value = "";
+    } catch (e) {
+      $("dmStatus").textContent = "মেসেজ যায়নি: " + e.code + " — Firestore Rules সেট করতে হবে।";
+    }
+  }
+  $("dmSend").onclick = sendDm;
+  $("dmText").addEventListener("keydown", e => { if (e.key === "Enter") sendDm(); });
 
   // =========================================================
   // 🎮 গেম: টিক-ট্যাক-টো (২ জন, রিয়েলটাইম)
@@ -239,8 +484,13 @@
     nb.className = "bigbtn";
     nb.textContent = "➕ নতুন টিক-ট্যাক-টো (⭕❌)";
     nb.onclick = newGame;
+    const lb = document.createElement("button");
+    lb.className = "bigbtn";
+    lb.style.background = "#e0a000";
+    lb.textContent = "🎲 নতুন অনলাইন লুডু";
+    lb.onclick = newLudoGame;
     const list = document.createElement("div");
-    gbody.append(nb, list);
+    gbody.append(nb, lb, list);
 
     if (unsubList) unsubList();
     const q = query(collection(db, "games"), orderBy("createdAt", "desc"), limit(10));
@@ -253,15 +503,21 @@
         item.className = "gitem";
         const left = document.createElement("div");
         const title = document.createElement("div");
-        title.textContent = "❌ " + g.X.name + "  vs  ⭕ " + (g.O ? g.O.name : "...");
+        if (g.type === "ludo") {
+          title.textContent = "🎲 লুডু · " + g.players.map(p=>p.name).join(" বনাম ");
+        } else {
+          title.textContent = "❌ " + g.X.name + "  vs  ⭕ " + (g.O ? g.O.name : "...");
+        }
         const st = document.createElement("small");
-        st.textContent = g.status === "waiting" ? "বন্ধুর অপেক্ষায়" : g.status === "playing" ? "খেলা চলছে" : "শেষ";
+        st.textContent = g.status === "waiting" ? "খেলোয়াড়ের অপেক্ষায়" : g.status === "playing" ? "খেলা চলছে" : "শেষ";
         left.append(title, st);
         const b = document.createElement("button");
         b.className = "hbtn";
         b.style.background = "#34a853";
-        b.textContent = g.status === "waiting" && g.X.uid !== me.uid ? "Join" : "দেখুন";
-        b.onclick = () => openGame(d.id);
+        b.textContent = g.type === "ludo"
+          ? (g.status === "waiting" && !g.players.some(p=>p.uid===me.uid) ? "Join" : "দেখুন")
+          : (g.status === "waiting" && g.X.uid !== me.uid ? "Join" : "দেখুন");
+        b.onclick = () => g.type === "ludo" ? openLudo(d.id) : openGame(d.id);
         item.append(left, b);
         list.appendChild(item);
       });
@@ -378,6 +634,229 @@
       });
     } catch (e) { alert("চাল হয়নি: " + e.code); }
   }
+
+  // =========================================================
+  // 🎲 লুডু: ২-৪ জন অনলাইন মাল্টিপ্লেয়ার (Firestore)
+  // =========================================================
+  const LUDO_COLORS = ["#e53935", "#1e88e5", "#43a047", "#f9a825"];
+  const LUDO_NAMES = ["লাল", "নীল", "সবুজ", "হলুদ"];
+  const LUDO_PATH = (() => {
+    const a = [];
+    for (let x=0; x<14; x++) a.push([0,x]);
+    for (let y=1; y<14; y++) a.push([y,13]);
+    for (let x=12; x>=0; x--) a.push([13,x]);
+    for (let y=12; y>=1; y--) a.push([y,0]);
+    return a;
+  })();
+
+  function newLudoGame() {
+    addDoc(collection(db, "games"), {
+      type:"ludo",
+      players:[{uid:me.uid,name:myName}],
+      tokens:[[ -1,-1,-1,-1 ]],
+      turn:0, dice:null, status:"waiting", winner:null,
+      createdAt:serverTimestamp()
+    }).then(ref => openLudo(ref.id))
+      .catch(e => alert("লুডু তৈরি হয়নি: " + e.code));
+  }
+
+  async function joinLudo(id) {
+    const ref = doc(db,"games",id);
+    try {
+      await runTransaction(db, async tx => {
+        const s=await tx.get(ref);
+        if (!s.exists()) return;
+        const g=s.data();
+        if (g.type!=="ludo" || g.status!=="waiting" || g.players.some(p=>p.uid===me.uid) || g.players.length>=4) return;
+        const players=[...g.players,{uid:me.uid,name:myName}];
+        const tokens=[...g.tokens,[-1,-1,-1,-1]];
+        tx.update(ref,{players,tokens,status:players.length>=2?"playing":"waiting"});
+      });
+      openLudo(id);
+    } catch(e) { alert("Join হয়নি: "+e.code); }
+  }
+
+  function openLudo(id) {
+    if (unsubList) { unsubList(); unsubList=null; }
+    if (unsubGame) unsubGame();
+    $("gtitle").textContent="🎲 অনলাইন লুডু";
+    const ref=doc(db,"games",id);
+    unsubGame=onSnapshot(ref,snap=>{
+      if (!snap.exists()) { showList(); return; }
+      renderLudo(id,snap.data());
+    },e=>{gbody.textContent="গেম লোড হয়নি: "+e.code;});
+  }
+
+  function renderLudo(id,g) {
+    gbody.innerHTML="";
+    const meIndex=g.players.findIndex(p=>p.uid===me.uid);
+    const status=document.createElement("div");
+    status.className="gstatus";
+    if(g.status==="done") status.textContent="🏆 বিজয়ী: "+(g.players[g.winner]?.name||"");
+    else if(g.status==="waiting") status.textContent="👥 খেলোয়াড় যোগ দিচ্ছে ("+g.players.length+"/4)";
+    else status.textContent=(g.players[g.turn]?.name||"খেলোয়াড়")+"-এর চাল";
+    gbody.appendChild(status);
+
+    const players=document.createElement("div");
+    players.className="ludo-players";
+    g.players.forEach((p,i)=>{
+      const tag=document.createElement("span");
+      tag.className="ludo-player";
+      tag.style.border="2px solid "+LUDO_COLORS[i];
+      tag.textContent=(i===g.turn?"▶ ":"")+LUDO_NAMES[i]+" · "+p.name;
+      players.appendChild(tag);
+    });
+    gbody.appendChild(players);
+
+    const board=document.createElement("div");
+    board.className="ludo-board";
+    const cellMap=new Map();
+    LUDO_PATH.forEach((pos,i)=>cellMap.set(pos.join(","),i));
+    for(let y=0;y<14;y++) for(let x=0;x<14;x++) {
+      const cell=document.createElement("div");
+      cell.className="ludo-cell";
+      const pi=cellMap.get(y+","+x);
+      if(pi!==undefined) {
+        cell.classList.add("track");
+        const owner=Math.floor(pi/13);
+        cell.classList.add(["red","blue","green","yellow"][owner]);
+        const pieces=[];
+        g.tokens.forEach((arr,player)=>{
+          arr.forEach((step,t)=>{
+            const absolute=step>=0 && step<52 ? (player*13+step)%52 : -1;
+            if(absolute===pi) pieces.push({player,t});
+          });
+        });
+        const wrap=document.createElement("div"); wrap.className="ludo-pieces";
+        pieces.forEach(piece=>{
+          const b=document.createElement("span");
+          b.className="ludo-piece"; b.style.background=LUDO_COLORS[piece.player];
+          b.textContent=String(piece.t+1); wrap.appendChild(b);
+        });
+        cell.appendChild(wrap);
+        if(pieces.length===0 && pi%13===0) cell.textContent="★";
+      } else if(y>=5&&y<=8&&x>=5&&x<=8) {
+        cell.classList.add("center"); cell.textContent=(y===6&&x===6)?"CITY": "";
+      }
+      board.appendChild(cell);
+    }
+    gbody.appendChild(board);
+
+    const dice=document.createElement("div");
+    dice.className="gstatus";
+    dice.textContent="🎲 পাশা: "+(g.dice===null?"—":g.dice);
+    gbody.appendChild(dice);
+
+    const controls=document.createElement("div"); controls.className="ludo-controls";
+    if(g.status==="waiting" && meIndex<0 && g.players.length<4) {
+      const join=document.createElement("button"); join.textContent="✅ খেলায় যোগ দিন"; join.onclick=()=>joinLudo(id); controls.appendChild(join);
+    }
+    if(g.status==="playing" && meIndex===g.turn) {
+      if(g.dice===null) {
+        const roll=document.createElement("button"); roll.textContent="🎲 পাশা ফেলুন"; roll.onclick=()=>rollLudo(id); controls.appendChild(roll);
+      } else {
+        const moves=document.createElement("div"); moves.style.width="100%"; moves.style.textAlign="center"; moves.textContent="যে ঘুঁটি চালতে চান সেটি বেছে নিন:";
+        controls.appendChild(moves);
+        let legalMove=false;
+        g.tokens[meIndex].forEach((step,t)=>{
+          const b=document.createElement("button");
+          b.textContent="ঘুঁটি "+(t+1)+" "+(step<0?"(ঘরে)":step>=57?"(শেষ)":"");
+          b.disabled=step>=57 || (step<0 && g.dice!==6) || (step>=0 && step+g.dice>57);
+          if(!b.disabled) legalMove=true;
+          b.onclick=()=>moveLudo(id,t);
+          controls.appendChild(b);
+        });
+        if(!legalMove) {
+          const pass=document.createElement("button");
+          pass.textContent="চাল নেই — পরের খেলোয়াড়";
+          pass.style.background="#5f6368";
+          pass.onclick=()=>passLudoTurn(id);
+          controls.appendChild(pass);
+        }
+      }
+    }
+    if(g.status==="done") {
+      const again=document.createElement("button"); again.textContent="🔄 নতুন লুডু"; again.onclick=newLudoGame; controls.appendChild(again);
+    }
+    const back=document.createElement("button"); back.style.background="#5f6368"; back.textContent="⬅️ গেমের তালিকা"; back.onclick=showList; controls.appendChild(back);
+    gbody.appendChild(controls);
+    const note=document.createElement("p"); note.className="dmhint center";
+    note.textContent="নিয়ম: ঘুঁটি বের করতে ৬ লাগবে। ৫৭ ধাপে পৌঁছালে ঘুঁটি শেষ। এটি সহজ অনলাইন লুডু সংস্করণ।";
+    gbody.appendChild(note);
+  }
+
+
+  async function passLudoTurn(id) {
+    const ref=doc(db,"games",id);
+    try {
+      await runTransaction(db,async tx=>{
+        const s=await tx.get(ref); if(!s.exists()) return;
+        const g=s.data(); const i=g.players.findIndex(p=>p.uid===me.uid);
+        if(g.status!=="playing" || i!==g.turn || g.dice===null) return;
+        const canMove=g.tokens[i].some(step=>
+          step<57 && ((step<0 && g.dice===6) || (step>=0 && step+g.dice<=57))
+        );
+        if(canMove) return;
+        tx.update(ref,{dice:null,turn:(i+1)%g.players.length});
+      });
+    } catch(e){alert("চাল পাস হয়নি: "+e.code);}
+  }
+
+  async function rollLudo(id) {
+    const ref=doc(db,"games",id);
+    try {
+      await runTransaction(db,async tx=>{
+        const s=await tx.get(ref); if(!s.exists()) return;
+        const g=s.data(); const i=g.players.findIndex(p=>p.uid===me.uid);
+        if(g.status!=="playing" || i!==g.turn || g.dice!==null) return;
+        tx.update(ref,{dice:Math.floor(Math.random()*6)+1});
+      });
+    } catch(e){alert("পাশা ফেলা যায়নি: "+e.code);}
+  }
+
+  async function moveLudo(id,t) {
+    const ref=doc(db,"games",id);
+    try {
+      await runTransaction(db,async tx=>{
+        const s=await tx.get(ref); if(!s.exists()) return;
+        const g=s.data(); const i=g.players.findIndex(p=>p.uid===me.uid);
+        if(g.status!=="playing" || i!==g.turn || g.dice===null) return;
+        const tokens=g.tokens.map(a=>a.slice());
+        let step=tokens[i][t];
+        if(step<0) { if(g.dice!==6) return; step=0; }
+        else step+=g.dice;
+        if(step>57) return;
+        tokens[i][t]=step;
+
+        // সাধারণ ঘরে প্রতিপক্ষের ঘুঁটি কাটার নিয়ম; স্টার ঘর নিরাপদ।
+        let captured=false;
+        if(step<52) {
+          const landing=(i*13+step)%52;
+          if(landing%13!==0) {
+            tokens.forEach((arr,p)=>{
+              if(p===i) return;
+              arr.forEach((other,k)=>{
+                if(other>=0 && other<52 && (p*13+other)%52===landing) {
+                  tokens[p][k]=-1; captured=true;
+                }
+              });
+            });
+          }
+        }
+        const won=tokens[i].every(v=>v===57);
+        const extra=g.dice===6 || captured;
+        const next=extra?i:(i+1)%g.players.length;
+        tx.update(ref,{
+          tokens,
+          dice:null,
+          turn:next,
+          status:won?"done":"playing",
+          winner:won?i:null
+        });
+      });
+    } catch(e){alert("ঘুঁটি চালা যায়নি: "+e.code);}
+  }
+
 </script>
 </body>
 </html>
