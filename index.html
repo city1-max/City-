@@ -776,19 +776,31 @@
     cb2P.textContent = "🎯 Disc Pool / ক্যারাম (👥 ২ জন)";
     cb2P.onclick = () => openCarrom("2p");
 
+    const nbBot = document.createElement("button");
+    nbBot.className = "bigbtn";
+    nbBot.style.background = "#2e7d32";
+    nbBot.textContent = "🤖 টিক-ট্যাক-টো (কম্পিউটার বট)";
+    nbBot.onclick = newBotGame;
+
     const nb = document.createElement("button");
     nb.className = "bigbtn";
-    nb.textContent = "➕ নতুন টিক-ট্যাক-টো (⭕❌)";
+    nb.textContent = "➕ নতুন টিক-ট্যাক-টো (অনলাইন ⭕❌)";
     nb.onclick = newGame;
+
+    const lbBot = document.createElement("button");
+    lbBot.className = "bigbtn";
+    lbBot.style.background = "#c68400";
+    lbBot.textContent = "🤖 অনলাইন লুডু + কম্পিউটার বট";
+    lbBot.onclick = newBotLudoGame;
 
     const lb = document.createElement("button");
     lb.className = "bigbtn";
     lb.style.background = "#e0a000";
-    lb.textContent = "🎲 নতুন অনলাইন লুডু";
+    lb.textContent = "🎲 নতুন অনলাইন লুডু (শুধু মানুষ)";
     lb.onclick = newLudoGame;
 
     const list = document.createElement("div");
-    gbody.append(cbAI, cb2P, nb, lb, list);
+    gbody.append(cbAI, cb2P, nbBot, nb, lbBot, lb, list);
 
     if (unsubList) unsubList();
     const q = query(collection(db, "games"), orderBy("createdAt", "desc"), limit(10));
@@ -1278,7 +1290,30 @@
     loop();
   }
 
-  // ---- টিক-ট্যাক-টো ----
+  // ---- টিক-ট্যাক-টো (অনলাইন + কম্পিউটার বট) ----
+  let tttBotTimer = null, lastTttBotKey = "";
+  const BOT_UID = "BOT_COMPUTER";
+
+  function pickTttBotMove(board, botMark = "O", humanMark = "X") {
+    for (let i = 0; i < 9; i++) {
+      if (!board[i]) {
+        const copy = board.slice(); copy[i] = botMark;
+        if (winnerOf(copy) === botMark) return i;
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      if (!board[i]) {
+        const copy = board.slice(); copy[i] = humanMark;
+        if (winnerOf(copy) === humanMark) return i;
+      }
+    }
+    if (!board[4]) return 4;
+    const corners = [0, 2, 6, 8].filter(i => !board[i]);
+    if (corners.length) return corners[Math.floor(Math.random() * corners.length)];
+    const open = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+    return open.length ? open[Math.floor(Math.random() * open.length)] : -1;
+  }
+
   async function newGame() {
     const ref = await addDoc(collection(db, "games"), {
       type: "ttt", board: Array(9).fill(""), status: "waiting",
@@ -1288,9 +1323,22 @@
     openGame(ref.id);
   }
 
+  async function newBotGame() {
+    const ref = await addDoc(collection(db, "games"), {
+      type: "ttt", hasBot: true, board: Array(9).fill(""), status: "playing",
+      X: { uid: me.uid, name: myName },
+      O: { uid: BOT_UID, name: "🤖 বট", isBot: true },
+      turn: "X", winner: "",
+      createdAt: serverTimestamp()
+    });
+    openGame(ref.id);
+  }
+
   function openGame(id) {
     if (unsubList) { unsubList(); unsubList = null; }
     if (unsubGame) unsubGame();
+    if (tttBotTimer) { clearTimeout(tttBotTimer); tttBotTimer = null; }
+    lastTttBotKey = "";
     stopCarrom();
     const ref = doc(db, "games", id);
     $("gtitle").textContent = "❌⭕ টিক-ট্যাক-টো";
@@ -1298,6 +1346,29 @@
       if (!snap.exists()) { showList(); return; }
       renderGame(id, snap.data());
     });
+  }
+
+  async function botMoveTtt(id) {
+    const ref = doc(db, "games", id);
+    try {
+      await runTransaction(db, async (tx) => {
+        const s = await tx.get(ref);
+        if (!s.exists()) return;
+        const g = s.data();
+        if (g.status !== "playing" || !g.hasBot || g.turn !== "O") return;
+        const idx = pickTttBotMove(g.board, "O", "X");
+        if (idx < 0 || g.board[idx]) return;
+        const b = g.board.slice();
+        b[idx] = "O";
+        const w = winnerOf(b);
+        tx.update(ref, {
+          board: b,
+          turn: "X",
+          status: w ? "done" : "playing",
+          winner: w
+        });
+      });
+    } catch (e) {}
   }
 
   function renderGame(id, g) {
@@ -1344,8 +1415,8 @@
     if (g.status === "done") {
       const again = document.createElement("button");
       again.className = "bigbtn";
-      again.textContent = "🔄 নতুন গেম";
-      again.onclick = newGame;
+      again.textContent = g.hasBot ? "🤖 আবার বটের সাথে খেলুন" : "🔄 নতুন গেম";
+      again.onclick = g.hasBot ? newBotGame : newGame;
       gbody.appendChild(again);
     }
     const back = document.createElement("button");
@@ -1354,6 +1425,15 @@
     back.textContent = "⬅️ গেমের তালিকা";
     back.onclick = showList;
     gbody.appendChild(back);
+
+    if (g.status === "playing" && g.hasBot && g.turn === "O" && g.X.uid === me.uid) {
+      const key = id + "|" + g.board.join(",");
+      if (key !== lastTttBotKey) {
+        lastTttBotKey = key;
+        if (tttBotTimer) clearTimeout(tttBotTimer);
+        tttBotTimer = setTimeout(() => botMoveTtt(id), 450);
+      }
+    }
   }
 
   async function joinGame(id) {
@@ -1409,6 +1489,94 @@
     addDoc(collection(db,"games"),{type:"ludo",players:[{uid:me.uid,name:myName,c:0}],tokens:[{s:[-1,-1,-1,-1]}],
       turn:0,dice:null,status:"waiting",winner:null,createdAt:serverTimestamp()})
       .then(ref=>openLudo(ref.id)).catch(e=>alert("লুডু তৈরি হয়নি: "+e.code));
+  }
+
+  function newBotLudoGame() {
+    addDoc(collection(db,"games"),{
+      type:"ludo", hasBot:true,
+      players:[
+        {uid:me.uid, name:myName, c:0},
+        {uid:"BOT_LUDO_1", name:"🤖 বট", c:2, isBot:true}
+      ],
+      tokens:[{s:[-1,-1,-1,-1]}, {s:[-1,-1,-1,-1]}],
+      turn:0, dice:null, status:"playing", winner:null,
+      createdAt:serverTimestamp()
+    }).then(ref=>openLudo(ref.id)).catch(e=>alert("বট লুডু তৈরি হয়নি: "+e.code));
+  }
+
+  let ludoBotTimer = null, lastLudoBotKey = "";
+
+  async function botStepLudo(id) {
+    const ref = doc(db, "games", id);
+    try {
+      await runTransaction(db, async (tx) => {
+        const sn = await tx.get(ref);
+        if (!sn.exists()) return;
+        const g = sn.data();
+        if (g.type !== "ludo" || g.status !== "playing") return;
+        const i = g.turn;
+        const p = g.players[i];
+        if (!p || !p.isBot) return;
+        const tokens = tk(g);
+
+        if (g.dice === null) {
+          tx.update(ref, { dice: Math.floor(Math.random() * 6) + 1 });
+          return;
+        }
+
+        const d = g.dice;
+        const legalIndices = tokens[i].map((st, t) => lLegal(st, d) ? t : -1).filter(t => t >= 0);
+        if (!legalIndices.length) {
+          tx.update(ref, { dice: null, turn: (i + 1) % g.players.length });
+          return;
+        }
+
+        let bestT = legalIndices[0], bestScore = -Infinity;
+        for (const t of legalIndices) {
+          const cur = tokens[i][t];
+          const nextSt = cur < 0 ? 0 : cur + d;
+          let sc = nextSt;
+          if (cur < 0 && d === 6) sc += 25;
+          if (nextSt === FIN) sc += 40;
+          if (nextSt <= 50) {
+            const ab = (p.c * 13 + nextSt) % 52;
+            if (!SAFE.has(ab)) {
+              const canCap = tokens.some((arr, op) => op !== i && arr.some(o => o >= 0 && o <= 50 && (g.players[op].c * 13 + o) % 52 === ab));
+              if (canCap) sc += 60;
+            }
+          }
+          if (sc > bestScore) { bestScore = sc; bestT = t; }
+        }
+
+        const oldSt = tokens[i][bestT];
+        const newSt = oldSt < 0 ? 0 : oldSt + d;
+        tokens[i][bestT] = newSt;
+        let cap = false;
+        if (newSt <= 50) {
+          const ab = (p.c * 13 + newSt) % 52;
+          if (!SAFE.has(ab)) {
+            tokens.forEach((arr, op) => {
+              if (op === i) return;
+              arr.forEach((o, k) => {
+                if (o >= 0 && o <= 50 && (g.players[op].c * 13 + o) % 52 === ab) {
+                  arr[k] = -1;
+                  cap = true;
+                }
+              });
+            });
+          }
+        }
+        const won = tokens[i].every(v => v === FIN);
+        const extra = d === 6 || cap || newSt === FIN;
+        tx.update(ref, {
+          tokens: pk(tokens),
+          dice: null,
+          turn: (won || extra) ? i : (i + 1) % g.players.length,
+          status: won ? "done" : "playing",
+          winner: won ? i : null
+        });
+      });
+    } catch (e) {}
   }
   async function joinLudo(id) {
     const ref=doc(db,"games",id);
@@ -1536,6 +1704,15 @@
     if(myTurn&&g.dice!==null&&!movable.length){
       const key=id+"|"+g.turn+"|"+g.dice+"|"+JSON.stringify(g.tokens);
       if(key!==lastAuto){lastAuto=key; setTimeout(()=>passLudoTurn(id),1500);}
+    }
+    const curPlayer = g.players[g.turn];
+    if(g.status==="playing" && curPlayer && curPlayer.isBot && g.players[0]?.uid === me.uid){
+      const bKey = id+"|"+g.turn+"|"+g.dice+"|"+JSON.stringify(g.tokens);
+      if(bKey !== lastLudoBotKey){
+        lastLudoBotKey = bKey;
+        if(ludoBotTimer) clearTimeout(ludoBotTimer);
+        ludoBotTimer = setTimeout(()=>botStepLudo(id), 650);
+      }
     }
   }
 </script>
