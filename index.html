@@ -136,6 +136,19 @@
   .authForm .fbtn{width:100%;margin:6px 0}
   .pcard .fbtn{margin:4px 3px}
   .postStat{padding:6px 12px 10px;color:#65676b;font-size:13px}
+  .lb{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);width:min(96vw,420px);aspect-ratio:1;margin:8px auto;background:#fff;border:2px solid #333}
+  .lc{border:1px solid #bbb;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:11px;min-width:0;min-height:0;color:#888}
+  .yard{border:2px solid #333;padding:9%;min-width:0;min-height:0}
+  .yin{background:#fff;border-radius:12px;width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6%;padding:8%;place-items:center}
+  .slot{width:85%;height:85%;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .tk{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0007;width:88%;height:88%;max-width:24px;max-height:24px;padding:0;color:#fff;font-size:9px;line-height:1;font-weight:700}
+  .lc .tk{width:70%;height:70%}
+  .tk:disabled{opacity:1}
+  .tk.can{box-shadow:0 0 0 3px #000;animation:pl .7s infinite alternate;z-index:2}
+  @keyframes pl{from{transform:scale(1)}to{transform:scale(1.3)}}
+  .ldice{font-size:56px;text-align:center;line-height:1.1}
+  .lbtn{border:0;border-radius:12px;padding:12px 16px;background:#1a73e8;color:#fff;font-size:16px;font-weight:600;margin:4px}
+  .lbtn.gray{background:#5f6368}
 </style>
 </head>
 <body>
@@ -867,226 +880,151 @@
   // =========================================================
   // 🎲 লুডু: ২-৪ জন অনলাইন মাল্টিপ্লেয়ার (Firestore)
   // =========================================================
-  const LUDO_COLORS = ["#e53935", "#1e88e5", "#43a047", "#f9a825"];
-  const LUDO_NAMES = ["লাল", "নীল", "সবুজ", "হলুদ"];
-  const LUDO_PATH = (() => {
-    const a = [];
-    for (let x=0; x<14; x++) a.push([0,x]);
-    for (let y=1; y<14; y++) a.push([y,13]);
-    for (let x=12; x>=0; x--) a.push([13,x]);
-    for (let y=12; y>=1; y--) a.push([y,0]);
-    return a;
-  })();
+  // ===== 🎲 লুডু কিং স্টাইল (২-৪ জন, অনলাইন) =====
+  const COL=["#e53935","#43a047","#f9a825","#1e88e5"], LIGHT=["#ffd6d6","#d4f0d8","#fff3c4","#d6e6ff"], CNAME=["লাল","সবুজ","হলুদ","নীল"];
+  const YARD=[[0,0],[0,9],[9,9],[9,0]], SAFE=new Set([0,8,13,21,26,34,39,47]), FIN=56;
+  const RING=(()=>{const a=[],add=(r,c)=>a.push([r,c]);
+    for(let c=1;c<=5;c++)add(6,c); for(let r=5;r>=0;r--)add(r,6); add(0,7);add(0,8);
+    for(let r=1;r<=5;r++)add(r,8); for(let c=9;c<=14;c++)add(6,c); add(7,14);add(8,14);
+    for(let c=13;c>=9;c--)add(8,c); for(let r=9;r<=14;r++)add(r,8); add(14,7);add(14,6);
+    for(let r=13;r>=9;r--)add(r,6); for(let c=5;c>=0;c--)add(8,c); add(7,0);add(6,0); return a;})();
+  const HOMECOL=[[1,2,3,4,5].map(c=>[7,c]),[1,2,3,4,5].map(r=>[r,7]),[13,12,11,10,9].map(c=>[7,c]),[13,12,11,10,9].map(r=>[r,7])];
+  const tk=g=>g.tokens.map(o=>o.s.slice()), pk=arr=>arr.map(s=>({s}));
+  const lLegal=(st,d)=>st<0?d===6:st+d<=FIN;
+  const FACE=["⚀","⚁","⚂","⚃","⚄","⚅"];
+  let lastAuto="";
 
   function newLudoGame() {
-    addDoc(collection(db, "games"), {
-      type:"ludo",
-      players:[{uid:me.uid,name:myName}],
-      tokens:[{s:[-1,-1,-1,-1]}],
-      turn:0, dice:null, status:"waiting", winner:null,
-      createdAt:serverTimestamp()
-    }).then(ref => openLudo(ref.id))
-      .catch(e => alert("লুডু তৈরি হয়নি: " + e.code));
+    addDoc(collection(db,"games"),{type:"ludo",players:[{uid:me.uid,name:myName,c:0}],tokens:[{s:[-1,-1,-1,-1]}],
+      turn:0,dice:null,status:"waiting",winner:null,createdAt:serverTimestamp()})
+      .then(ref=>openLudo(ref.id)).catch(e=>alert("লুডু তৈরি হয়নি: "+e.code));
   }
-
   async function joinLudo(id) {
-    const ref = doc(db,"games",id);
+    const ref=doc(db,"games",id);
     try {
-      await runTransaction(db, async tx => {
-        const s=await tx.get(ref);
-        if (!s.exists()) return;
-        const g=s.data();
-        if (g.type!=="ludo" || g.status!=="waiting" || g.players.some(p=>p.uid===me.uid) || g.players.length>=4) return;
-        const players=[...g.players,{uid:me.uid,name:myName}];
-        const tokens=[...g.tokens,{s:[-1,-1,-1,-1]}];
-        tx.update(ref,{players,tokens,status:players.length>=2?"playing":"waiting"});
+      await runTransaction(db,async tx=>{
+        const sn=await tx.get(ref); if(!sn.exists()) return;
+        const g=sn.data();
+        if(g.type!=="ludo"||g.status!=="waiting"||g.players.length>=4||g.players.some(p=>p.uid===me.uid)) return;
+        const c=[0,2,1,3].find(x=>!g.players.some(p=>p.c===x));
+        const pairs=g.players.map((p,i)=>({p,t:g.tokens[i]}));
+        pairs.push({p:{uid:me.uid,name:myName,c},t:{s:[-1,-1,-1,-1]}});
+        pairs.sort((x,y)=>x.p.c-y.p.c);
+        tx.update(ref,{players:pairs.map(x=>x.p),tokens:pairs.map(x=>x.t)});
       });
       openLudo(id);
-    } catch(e) { alert("Join হয়নি: "+e.code); }
+    } catch(e){alert("Join হয়নি: "+e.code);}
   }
-
+  async function startLudo(id) {
+    try { await updateDoc(doc(db,"games",id),{status:"playing"}); } catch(e){alert("শুরু হয়নি: "+e.code);}
+  }
   function openLudo(id) {
-    if (unsubList) { unsubList(); unsubList=null; }
-    if (unsubGame) unsubGame();
-    $("gtitle").textContent="🎲 অনলাইন লুডু";
-    const ref=doc(db,"games",id);
-    unsubGame=onSnapshot(ref,snap=>{
-      if (!snap.exists()) { showList(); return; }
-      renderLudo(id,snap.data());
+    if(unsubList){unsubList();unsubList=null;}
+    if(unsubGame) unsubGame();
+    $("gtitle").textContent="🎲 লুডু";
+    unsubGame=onSnapshot(doc(db,"games",id),sn=>{
+      if(!sn.exists()){showList();return;}
+      renderLudo(id,sn.data());
     },e=>{gbody.textContent="গেম লোড হয়নি: "+e.code;});
   }
-
-  const tk = g => g.tokens.map(o => o.s.slice());
-  const pk = arr => arr.map(s => ({ s }));
-  function renderLudo(id,g) {
-    g={...g,tokens:tk(g)};
-    gbody.innerHTML="";
-    const meIndex=g.players.findIndex(p=>p.uid===me.uid);
-    const status=document.createElement("div");
-    status.className="gstatus";
-    if(g.status==="done") status.textContent="🏆 বিজয়ী: "+(g.players[g.winner]?.name||"");
-    else if(g.status==="waiting") status.textContent="👥 খেলোয়াড় যোগ দিচ্ছে ("+g.players.length+"/4)";
-    else status.textContent=(g.players[g.turn]?.name||"খেলোয়াড়")+"-এর চাল";
-    gbody.appendChild(status);
-
-    const players=document.createElement("div");
-    players.className="ludo-players";
-    g.players.forEach((p,i)=>{
-      const tag=document.createElement("span");
-      tag.className="ludo-player";
-      tag.style.border="2px solid "+LUDO_COLORS[i];
-      tag.textContent=(i===g.turn?"▶ ":"")+LUDO_NAMES[i]+" · "+p.name;
-      players.appendChild(tag);
-    });
-    gbody.appendChild(players);
-
-    const board=document.createElement("div");
-    board.className="ludo-board";
-    const cellMap=new Map();
-    LUDO_PATH.forEach((pos,i)=>cellMap.set(pos.join(","),i));
-    for(let y=0;y<14;y++) for(let x=0;x<14;x++) {
-      const cell=document.createElement("div");
-      cell.className="ludo-cell";
-      const pi=cellMap.get(y+","+x);
-      if(pi!==undefined) {
-        cell.classList.add("track");
-        const owner=Math.floor(pi/13);
-        cell.classList.add(["red","blue","green","yellow"][owner]);
-        const pieces=[];
-        g.tokens.forEach((arr,player)=>{
-          arr.forEach((step,t)=>{
-            const absolute=step>=0 && step<52 ? (player*13+step)%52 : -1;
-            if(absolute===pi) pieces.push({player,t});
-          });
-        });
-        const wrap=document.createElement("div"); wrap.className="ludo-pieces";
-        pieces.forEach(piece=>{
-          const b=document.createElement("span");
-          b.className="ludo-piece"; b.style.background=LUDO_COLORS[piece.player];
-          b.textContent=String(piece.t+1); wrap.appendChild(b);
-        });
-        cell.appendChild(wrap);
-        if(pieces.length===0 && pi%13===0) cell.textContent="★";
-      } else if(y>=5&&y<=8&&x>=5&&x<=8) {
-        cell.classList.add("center"); cell.textContent=(y===6&&x===6)?"CITY": "";
-      }
-      board.appendChild(cell);
-    }
-    gbody.appendChild(board);
-
-    const dice=document.createElement("div");
-    dice.className="gstatus";
-    dice.textContent="🎲 পাশা: "+(g.dice===null?"—":g.dice);
-    gbody.appendChild(dice);
-
-    const controls=document.createElement("div"); controls.className="ludo-controls";
-    if(g.status==="waiting" && meIndex<0 && g.players.length<4) {
-      const join=document.createElement("button"); join.textContent="✅ খেলায় যোগ দিন"; join.onclick=()=>joinLudo(id); controls.appendChild(join);
-    }
-    if(g.status==="playing" && meIndex===g.turn) {
-      if(g.dice===null) {
-        const roll=document.createElement("button"); roll.textContent="🎲 পাশা ফেলুন"; roll.onclick=()=>rollLudo(id); controls.appendChild(roll);
-      } else {
-        const moves=document.createElement("div"); moves.style.width="100%"; moves.style.textAlign="center"; moves.textContent="যে ঘুঁটি চালতে চান সেটি বেছে নিন:";
-        controls.appendChild(moves);
-        let legalMove=false;
-        g.tokens[meIndex].forEach((step,t)=>{
-          const b=document.createElement("button");
-          b.textContent="ঘুঁটি "+(t+1)+" "+(step<0?"(ঘরে)":step>=57?"(শেষ)":"");
-          b.disabled=step>=57 || (step<0 && g.dice!==6) || (step>=0 && step+g.dice>57);
-          if(!b.disabled) legalMove=true;
-          b.onclick=()=>moveLudo(id,t);
-          controls.appendChild(b);
-        });
-        if(!legalMove) {
-          const pass=document.createElement("button");
-          pass.textContent="চাল নেই — পরের খেলোয়াড়";
-          pass.style.background="#5f6368";
-          pass.onclick=()=>passLudoTurn(id);
-          controls.appendChild(pass);
-        }
-      }
-    }
-    if(g.status==="done") {
-      const again=document.createElement("button"); again.textContent="🔄 নতুন লুডু"; again.onclick=newLudoGame; controls.appendChild(again);
-    }
-    const back=document.createElement("button"); back.style.background="#5f6368"; back.textContent="⬅️ গেমের তালিকা"; back.onclick=showList; controls.appendChild(back);
-    gbody.appendChild(controls);
-    const note=document.createElement("p"); note.className="dmhint center";
-    note.textContent="নিয়ম: ঘুঁটি বের করতে ৬ লাগবে। ৫৭ ধাপে পৌঁছালে ঘুঁটি শেষ। এটি সহজ অনলাইন লুডু সংস্করণ।";
-    gbody.appendChild(note);
-  }
-
-
-  async function passLudoTurn(id) {
-    const ref=doc(db,"games",id);
-    try {
-      await runTransaction(db,async tx=>{
-        const s=await tx.get(ref); if(!s.exists()) return;
-        const g=s.data(); const i=g.players.findIndex(p=>p.uid===me.uid);
-        if(g.status!=="playing" || i!==g.turn || g.dice===null) return;
-        const canMove=tk(g)[i].some(step=>
-          step<57 && ((step<0 && g.dice===6) || (step>=0 && step+g.dice<=57))
-        );
-        if(canMove) return;
-        tx.update(ref,{dice:null,turn:(i+1)%g.players.length});
-      });
-    } catch(e){alert("চাল পাস হয়নি: "+e.code);}
-  }
-
   async function rollLudo(id) {
     const ref=doc(db,"games",id);
-    try {
-      await runTransaction(db,async tx=>{
-        const s=await tx.get(ref); if(!s.exists()) return;
-        const g=s.data(); const i=g.players.findIndex(p=>p.uid===me.uid);
-        if(g.status!=="playing" || i!==g.turn || g.dice!==null) return;
-        tx.update(ref,{dice:Math.floor(Math.random()*6)+1});
-      });
-    } catch(e){alert("পাশা ফেলা যায়নি: "+e.code);}
+    try { await runTransaction(db,async tx=>{
+      const sn=await tx.get(ref); if(!sn.exists()) return;
+      const g=sn.data(), i=g.players.findIndex(p=>p.uid===me.uid);
+      if(g.status!=="playing"||i!==g.turn||g.dice!==null) return;
+      tx.update(ref,{dice:Math.floor(Math.random()*6)+1});
+    }); } catch(e){alert("পাশা ফেলা যায়নি: "+e.code);}
   }
-
+  async function passLudoTurn(id) {
+    const ref=doc(db,"games",id);
+    try { await runTransaction(db,async tx=>{
+      const sn=await tx.get(ref); if(!sn.exists()) return;
+      const g=sn.data(), i=g.players.findIndex(p=>p.uid===me.uid);
+      if(g.status!=="playing"||i!==g.turn||g.dice===null) return;
+      if(tk(g)[i].some(st=>lLegal(st,g.dice))) return;
+      tx.update(ref,{dice:null,turn:(i+1)%g.players.length});
+    }); } catch(e){}
+  }
   async function moveLudo(id,t) {
     const ref=doc(db,"games",id);
-    try {
-      await runTransaction(db,async tx=>{
-        const s=await tx.get(ref); if(!s.exists()) return;
-        const g=s.data(); const i=g.players.findIndex(p=>p.uid===me.uid);
-        if(g.status!=="playing" || i!==g.turn || g.dice===null) return;
-        const tokens=tk(g);
-        let step=tokens[i][t];
-        if(step<0) { if(g.dice!==6) return; step=0; }
-        else step+=g.dice;
-        if(step>57) return;
-        tokens[i][t]=step;
+    try { await runTransaction(db,async tx=>{
+      const sn=await tx.get(ref); if(!sn.exists()) return;
+      const g=sn.data(), i=g.players.findIndex(p=>p.uid===me.uid);
+      if(g.status!=="playing"||i!==g.turn||g.dice===null) return;
+      const tokens=tk(g); let st=tokens[i][t];
+      if(!lLegal(st,g.dice)) return;
+      st=st<0?0:st+g.dice; tokens[i][t]=st;
+      let cap=false;
+      if(st<=50) {
+        const ab=(g.players[i].c*13+st)%52;
+        if(!SAFE.has(ab)) tokens.forEach((arr,p)=>{ if(p===i) return;
+          arr.forEach((o,k)=>{ if(o>=0&&o<=50&&(g.players[p].c*13+o)%52===ab){arr[k]=-1;cap=true;} }); });
+      }
+      const won=tokens[i].every(v=>v===FIN);
+      const extra=g.dice===6||cap||st===FIN;
+      tx.update(ref,{tokens:pk(tokens),dice:null,turn:(won||extra)?i:(i+1)%g.players.length,status:won?"done":"playing",winner:won?i:null});
+    }); } catch(e){alert("ঘুঁটি চালা যায়নি: "+e.code);}
+  }
 
-        // সাধারণ ঘরে প্রতিপক্ষের ঘুঁটি কাটার নিয়ম; স্টার ঘর নিরাপদ।
-        let captured=false;
-        if(step<52) {
-          const landing=(i*13+step)%52;
-          if(landing%13!==0) {
-            tokens.forEach((arr,p)=>{
-              if(p===i) return;
-              arr.forEach((other,k)=>{
-                if(other>=0 && other<52 && (p*13+other)%52===landing) {
-                  tokens[p][k]=-1; captured=true;
-                }
-              });
-            });
-          }
-        }
-        const won=tokens[i].every(v=>v===57);
-        const extra=g.dice===6 || captured;
-        const next=extra?i:(i+1)%g.players.length;
-        tx.update(ref,{
-          tokens:pk(tokens),
-          dice:null,
-          turn:next,
-          status:won?"done":"playing",
-          winner:won?i:null
-        });
-      });
-    } catch(e){alert("ঘুঁটি চালা যায়নি: "+e.code);}
+  function renderLudo(id,g) {
+    g={...g,tokens:tk(g)};
+    const mi=g.players.findIndex(p=>p.uid===me.uid), n=g.players.length;
+    const myTurn=g.status==="playing"&&mi===g.turn;
+    const movable=(myTurn&&g.dice!==null)?g.tokens[mi].map((st,t)=>lLegal(st,g.dice)?t:-1).filter(t=>t>=0):[];
+    gbody.innerHTML="";
+    const stt=mk("div","gstatus");
+    stt.textContent=g.status==="done"?"🏆 বিজয়ী: "+(g.players[g.winner]?.name||""):g.status==="waiting"?"👥 খেলোয়াড় যোগ দিচ্ছে ("+n+"/4)":
+      myTurn?(g.dice===null?"👉 আপনার চাল — পাশা ফেলুন":(movable.length?"👉 ঘুঁটি বেছে নিন":"চাল নেই…")):"⏳ "+(g.players[g.turn]?.name||"")+"-এর চাল";
+    gbody.appendChild(stt);
+    const chips=mk("div","ludo-players");
+    g.players.forEach((p,i)=>{
+      const done=g.tokens[i].filter(v=>v===FIN).length;
+      const c=mk("span","ludo-player",(i===g.turn&&g.status==="playing"?"▶ ":"")+CNAME[p.c]+" · "+p.name+" · ✅"+done);
+      c.style.border="2px solid "+COL[p.c]; chips.appendChild(c);
+    });
+    gbody.appendChild(chips);
+
+    const board=mk("div","lb");
+    const place=(el,r,c,rs=1,cs=1)=>{el.style.gridRow=(r+1)+" / span "+rs; el.style.gridColumn=(c+1)+" / span "+cs; board.appendChild(el);};
+    const slots=[[],[],[],[]], ringEl=[], homeEl=[[],[],[],[]];
+    for(let c=0;c<4;c++){
+      const y=mk("div","yard"); y.style.background=COL[c]; const yin=mk("div","yin");
+      for(let t=0;t<4;t++){const sl=mk("div","slot"); sl.style.background=LIGHT[c]; yin.appendChild(sl); slots[c].push(sl);}
+      y.appendChild(yin); place(y,YARD[c][0],YARD[c][1],6,6);
+    }
+    RING.forEach(([r,c],idx)=>{
+      const el=mk("div","lc"); if(idx%13===0) el.style.background=COL[idx/13];
+      else if(SAFE.has(idx)) el.textContent="★";
+      ringEl.push(el); place(el,r,c);
+    });
+    HOMECOL.forEach((cells,c)=>cells.forEach(([r,cc])=>{const el=mk("div","lc"); el.style.background=COL[c]; homeEl[c].push(el); place(el,r,cc);}));
+    const mid=mk("div","lc"); mid.style.background="conic-gradient(from -45deg,"+COL[1]+" 0 25%,"+COL[2]+" 0 50%,"+COL[3]+" 0 75%,"+COL[0]+" 0)"; place(mid,6,6,3,3);
+    g.players.forEach((p,i)=>g.tokens[i].forEach((st,t)=>{
+      if(st===FIN) return;
+      const b=mk("button","tk",String(t+1)); b.style.background=COL[p.c]; b.disabled=true;
+      if(i===mi&&movable.includes(t)){b.disabled=false; b.classList.add("can"); b.onclick=()=>moveLudo(id,t);}
+      (st<0?slots[p.c][t]:st<=50?ringEl[(p.c*13+st)%52]:homeEl[p.c][st-51]).appendChild(b);
+    }));
+    gbody.appendChild(board);
+
+    gbody.appendChild(mk("div","ldice",g.dice===null?"🎲":FACE[g.dice-1]));
+    const ctl=mk("div","ludo-controls");
+    const btn=(t,fn,gray)=>{const b=mk("button","lbtn"+(gray?" gray":""),t); b.onclick=fn; ctl.appendChild(b);};
+    if(g.status==="waiting"){
+      if(mi<0&&n<4) btn("✅ খেলায় যোগ দিন",()=>joinLudo(id));
+      if(mi===0&&n>=2) btn("▶ খেলা শুরু করুন",()=>startLudo(id));
+      if(mi===0&&n<2) ctl.appendChild(mk("div","dmhint","কমপক্ষে ২ জন হলে শুরু করা যাবে।"));
+    }
+    if(myTurn&&g.dice===null) btn("🎲 পাশা ফেলুন",()=>rollLudo(id));
+    if(g.status==="done") btn("🔄 নতুন লুডু",newLudoGame);
+    btn("⬅️ গেমের তালিকা",showList,true);
+    gbody.appendChild(ctl);
+    gbody.appendChild(mk("p","dmhint center","নিয়ম: ৬ উঠলে ঘুঁটি বের হয়। ★ ও রঙিন শুরুর ঘরে ঘুঁটি কাটা যায় না। প্রতিপক্ষের ঘুঁটি কাটলে, ৬ উঠলে বা ঘুঁটি মাঝখানে পৌঁছালে আবার চাল পাবেন। ঠিক সংখ্যায় মাঝখানে পৌঁছাতে হবে। ৪টা ঘুঁটি আগে পৌঁছালে জয়।"));
+    if(myTurn&&g.dice!==null&&!movable.length){
+      const key=id+"|"+g.turn+"|"+g.dice+"|"+JSON.stringify(g.tokens);
+      if(key!==lastAuto){lastAuto=key; setTimeout(()=>passLudoTurn(id),1500);}
+    }
   }
 
 </script>
