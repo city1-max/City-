@@ -882,7 +882,7 @@
     addDoc(collection(db, "games"), {
       type:"ludo",
       players:[{uid:me.uid,name:myName}],
-      tokens:[[ -1,-1,-1,-1 ]],
+      tokens:[{s:[-1,-1,-1,-1]}],
       turn:0, dice:null, status:"waiting", winner:null,
       createdAt:serverTimestamp()
     }).then(ref => openLudo(ref.id))
@@ -898,7 +898,7 @@
         const g=s.data();
         if (g.type!=="ludo" || g.status!=="waiting" || g.players.some(p=>p.uid===me.uid) || g.players.length>=4) return;
         const players=[...g.players,{uid:me.uid,name:myName}];
-        const tokens=[...g.tokens,[-1,-1,-1,-1]];
+        const tokens=[...g.tokens,{s:[-1,-1,-1,-1]}];
         tx.update(ref,{players,tokens,status:players.length>=2?"playing":"waiting"});
       });
       openLudo(id);
@@ -916,7 +916,10 @@
     },e=>{gbody.textContent="গেম লোড হয়নি: "+e.code;});
   }
 
+  const tk = g => g.tokens.map(o => o.s.slice());
+  const pk = arr => arr.map(s => ({ s }));
   function renderLudo(id,g) {
+    g={...g,tokens:tk(g)};
     gbody.innerHTML="";
     const meIndex=g.players.findIndex(p=>p.uid===me.uid);
     const status=document.createElement("div");
@@ -1022,7 +1025,7 @@
         const s=await tx.get(ref); if(!s.exists()) return;
         const g=s.data(); const i=g.players.findIndex(p=>p.uid===me.uid);
         if(g.status!=="playing" || i!==g.turn || g.dice===null) return;
-        const canMove=g.tokens[i].some(step=>
+        const canMove=tk(g)[i].some(step=>
           step<57 && ((step<0 && g.dice===6) || (step>=0 && step+g.dice<=57))
         );
         if(canMove) return;
@@ -1050,7 +1053,7 @@
         const s=await tx.get(ref); if(!s.exists()) return;
         const g=s.data(); const i=g.players.findIndex(p=>p.uid===me.uid);
         if(g.status!=="playing" || i!==g.turn || g.dice===null) return;
-        const tokens=g.tokens.map(a=>a.slice());
+        const tokens=tk(g);
         let step=tokens[i][t];
         if(step<0) { if(g.dice!==6) return; step=0; }
         else step+=g.dice;
@@ -1076,7 +1079,7 @@
         const extra=g.dice===6 || captured;
         const next=extra?i:(i+1)%g.players.length;
         tx.update(ref,{
-          tokens,
+          tokens:pk(tokens),
           dice:null,
           turn:next,
           status:won?"done":"playing",
