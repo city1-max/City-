@@ -87,13 +87,62 @@
   .commentForm input{flex:1;min-width:0;border:1px solid #ddd;border-radius:18px;padding:8px 10px}
   .commentForm button{margin:0}
 
+  /* Facebook look */
+  header{background:#fff;color:#1877f2;box-shadow:0 1px 2px #0002;padding:8px 12px}
+  header .title{font-size:24px;font-weight:800;letter-spacing:-1px}
+  header .info{color:#65676b}
+  .hbtn{background:#e4e6eb;color:#050505;border-radius:20px}
+  #socialNav{padding:0;gap:0;border-bottom:1px solid #ced0d4}
+  #socialNav button{background:#fff;border-radius:0;color:#65676b;padding:12px 6px;border-bottom:3px solid transparent}
+  #socialNav button.active{background:#fff;color:#1877f2;border-bottom-color:#1877f2}
+  #feedPanel{padding:0;background:#f0f2f5}
+  .composer,.postCard{border-radius:0;margin-bottom:8px;box-shadow:none;padding:12px}
+  .postCard{padding:12px 0 0}
+  .postHead{display:flex;gap:10px;align-items:center;padding:0 12px 8px}
+  .avatar{width:40px;height:40px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;background:#1877f2}
+  .postName{font-weight:600;color:#050505}
+  .postTime{font-size:12px;color:#65676b}
+  .postBody{padding:0 12px 10px;font-size:16px}
+  .postActions{margin:0;padding:2px 6px;border-top:1px solid #ced0d4}
+  .postActions button{background:none;color:#65676b;font-weight:600;margin:0;padding:10px 4px}
+  .commentList,.commentForm{margin:0;padding:8px 12px}
+  .commentItem{background:#f0f2f5;border-radius:16px;padding:6px 12px;margin-bottom:4px}
+  .cRow{display:flex;gap:10px;align-items:flex-start}
+  .composer textarea{flex:1;width:auto;min-height:44px;border:0;background:#f0f2f5;border-radius:20px;padding:11px 14px}
+  .cBar{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .cBar button{margin:0}
+  .msg{border-radius:18px}
+  .msg.me{background:#0084ff;color:#fff}
+  .msg.me .name{color:#d6e8ff}
+  #send{background:#0084ff}
+  #socialNav button{font-size:13px;padding:12px 2px}
+  .badge{background:#e41e3f;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;margin-left:3px}
+  .tabPanel{display:none;flex:1;overflow:auto;background:#f0f2f5}
+  .tabPanel.active{display:block}
+  .secTitle{font-weight:700;padding:14px 12px 6px;font-size:17px}
+  .frow{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 12px;border-bottom:1px solid #eee}
+  .frow .fname{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .fbtn{border:0;border-radius:8px;padding:8px 12px;background:#1877f2;color:#fff;font-weight:600}
+  .fbtn.gray{background:#e4e6eb;color:#050505}
+  .pcard{background:#fff;text-align:center;padding:24px 12px;margin-bottom:8px}
+  .pcard .avatar{width:88px;height:88px;font-size:36px;margin:0 auto 10px}
+  .pname{font-size:22px;font-weight:700}
+  .tick{color:#1877f2}
+  .pinfo{color:#65676b;font-size:13px;margin:4px 0}
+  .cover{height:110px;background:linear-gradient(135deg,#1877f2,#42b72a)}
+  .pcard .avatar{margin-top:-56px;border:4px solid #fff}
+  .authForm{text-align:left}
+  .authForm input{width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin:4px 0;font-size:15px}
+  .authForm .fbtn{width:100%;margin:6px 0}
+  .pcard .fbtn{margin:4px 3px}
+  .postStat{padding:6px 12px 10px;color:#65676b;font-size:13px}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <div>
-      <div class="title">City Chat</div>
+      <div class="title">city</div>
       <div class="info"><span id="online">🟢 অনলাইন: ...</span><span id="members"></span></div>
     </div>
     <div id="hright">
@@ -103,18 +152,22 @@
     </div>
   </header>
   <div id="socialNav">
-    <button id="feedTab" class="active" type="button">🏠 নিউজফিড</button>
-    <button id="chatTab" type="button">💬 পাবলিক চ্যাট</button>
+    <button id="feedTab" class="active" type="button">🏠 ফিড</button>
+    <button id="friendsTab" type="button">👥 বন্ধু<span id="reqBadge" class="badge" hidden></span></button>
+    <button id="chatTab" type="button">💬 চ্যাট</button>
+    <button id="profileTab" type="button">👤 প্রোফাইল</button>
   </div>
   <section id="feedPanel" class="active">
     <div class="composer">
-      <b>📝 কী ভাবছেন?</b>
-      <textarea id="postText" maxlength="2000" placeholder="আপনার পোস্ট লিখুন..."></textarea>
-      <button id="publishPost" type="button">পোস্ট করুন</button>
-      <div class="dmhint">এই সংস্করণে টেক্সট পোস্ট, লাইক ও কমেন্ট আছে।</div>
+      <div class="cRow"><div class="avatar" id="myAvatar">?</div>
+      <textarea id="postText" maxlength="2000" placeholder="আপনার মনে কী চলছে?"></textarea></div>
+      <div class="cBar"><span class="dmhint">টেক্সট পোস্ট, লাইক ও কমেন্ট</span>
+      <button id="publishPost" type="button">পোস্ট করুন</button></div>
     </div>
     <div id="feedList">নিউজফিড লোড হচ্ছে...</div>
   </section>
+  <section id="friendsPanel" class="tabPanel"></section>
+  <section id="profilePanel" class="tabPanel"></section>
   <div id="messages" class="chat-hidden"></div>
   <div id="bar" class="chat-hidden">
     <button id="photoBtn" title="ছবি">📷</button>
@@ -148,9 +201,9 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider }
+  import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, sendEmailVerification, signOut }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, addDoc, setDoc, doc, getDoc, query, orderBy, limit, onSnapshot, serverTimestamp, runTransaction, updateDoc, arrayUnion, arrayRemove }
+  import { getFirestore, collection, addDoc, setDoc, doc, getDoc, query, orderBy, limit, onSnapshot, serverTimestamp, runTransaction, updateDoc, arrayUnion, arrayRemove, where, deleteDoc, getDocs, getCountFromServer }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -182,11 +235,17 @@
   onAuthStateChanged(auth, async (user) => {
     if (!user) { await signInAnonymously(auth); return; }
     me = user;
-    isAdmin = !!user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    isAdmin = !!user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && user.emailVerified;
     if (isAdmin) { myName = (user.displayName || "অ্যাডমিন").slice(0, 30); $("adminBtn").style.display = "none"; }
-    else askName();
+    else {
+      if (!user.isAnonymous) {
+        try { const m = await getDoc(doc(db, "members", user.uid)); if (m.exists() && m.data().name) { myName = m.data().name; localStorage.setItem("chatName", myName); } } catch (e) {}
+      }
+      askName();
+    }
+    $("myAvatar").textContent = (myName || "?").trim().charAt(0).toUpperCase();
     await setDoc(doc(db, "members", user.uid), { name: myName }, { merge: true });
-    if (!started) { started = true; startChat(); watchFeed(); }
+    if (!started) { started = true; startChat(); watchFeed(); watchFriends(); }
     if (isAdmin) watchMembers();
     beat();
   });
@@ -228,16 +287,19 @@
   const commentUnsubs = new Map();
   const feedPanel = $("feedPanel"), feedList = $("feedList");
   function switchTab(tab) {
-    const feed = tab === "feed";
-    feedPanel.classList.toggle("active", feed);
-    $("messages").classList.toggle("chat-hidden", feed);
-    $("bar").classList.toggle("chat-hidden", feed);
-    $("feedTab").classList.toggle("active", feed);
-    $("chatTab").classList.toggle("active", !feed);
+    const chat = tab === "chat";
+    feedPanel.classList.toggle("active", tab === "feed");
+    $("friendsPanel").classList.toggle("active", tab === "friends");
+    $("profilePanel").classList.toggle("active", tab === "profile");
+    $("messages").classList.toggle("chat-hidden", !chat);
+    $("bar").classList.toggle("chat-hidden", !chat);
+    ["feed","friends","chat","profile"].forEach(t => $(t+"Tab").classList.toggle("active", t === tab));
+    if (tab === "profile") renderProfile(me.uid, myName);
   }
-  $("feedTab").onclick = () => switchTab("feed");
-  $("chatTab").onclick = () => switchTab("chat");
+  ["feed","friends","chat","profile"].forEach(t => { $(t+"Tab").onclick = () => switchTab(t); });
 
+
+  function colorFor(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return "hsl("+h+",55%,45%)";}
   function watchFeed() {
     if (unsubFeed) unsubFeed();
     const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
@@ -249,8 +311,16 @@
       snap.forEach(postDoc => {
         const post = postDoc.data();
         const card = document.createElement("article"); card.className = "postCard";
-        const meta = document.createElement("div"); meta.className = "postMeta";
-        meta.textContent = (post.name || "সদস্য") + " · " + (post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString("bn-BD") : "এখন");
+        const meta = document.createElement("div"); meta.className = "postHead";
+        const nmText = post.name || "সদস্য";
+        const av = document.createElement("div"); av.className = "avatar"; av.textContent = nmText.trim().charAt(0).toUpperCase(); av.style.background = colorFor(nmText);
+        const who = document.createElement("div");
+        const nm = document.createElement("div"); nm.className = "postName"; nm.textContent = nmText; nm.style.cursor = "pointer"; nm.onclick = () => openProfile(post.uid, nmText);
+        const tm = document.createElement("div"); tm.className = "postTime"; tm.textContent = (post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString("bn-BD") : "এখন") + " · 🌐";
+        who.append(nm, tm);
+        if (post.uid === me.uid) { const vv = document.createElement("div"); vv.className = "postTime"; vv.textContent = "👁 ..."; who.appendChild(vv); countViews(postDoc.id, vv); }
+        else watchView(card, postDoc.id);
+        meta.append(av, who);
         const body = document.createElement("div"); body.className = "postBody"; body.textContent = post.text || "";
         const actions = document.createElement("div"); actions.className = "postActions";
         const like = document.createElement("button");
@@ -375,6 +445,165 @@
     });
   }
 
+
+
+  // ---- বন্ধু, ফ্রেন্ড রিকোয়েস্ট ও প্রোফাইল ----
+  let reqIn = [], reqOut = [], people = [];
+  const reqId = (a, b) => a + "_" + b;
+  function watchFriends() {
+    onSnapshot(query(collection(db,"friendRequests"), where("to","==",me.uid)), sn => { reqIn = sn.docs.map(d => ({id:d.id, ...d.data()})); renderFriends(); }, e => {});
+    onSnapshot(query(collection(db,"friendRequests"), where("from","==",me.uid)), sn => { reqOut = sn.docs.map(d => ({id:d.id, ...d.data()})); renderFriends(); }, e => {});
+    onSnapshot(collection(db,"presence"), sn => { people = sn.docs.map(d => ({uid:d.id, name:d.data().name || "সদস্য"})); renderFriends(); }, e => {});
+  }
+  function frow(uid, name, btns) {
+    const r = document.createElement("div"); r.className = "frow";
+    const av = document.createElement("div"); av.className = "avatar"; av.textContent = name.trim().charAt(0).toUpperCase(); av.style.background = colorFor(name);
+    const nm = document.createElement("div"); nm.className = "fname"; nm.textContent = name; nm.style.cursor = "pointer"; nm.onclick = () => openProfile(uid, name);
+    r.append(av, nm);
+    btns.forEach(([t, fn, gray]) => { const b = document.createElement("button"); b.className = "fbtn" + (gray ? " gray" : ""); b.textContent = t; b.onclick = fn; r.appendChild(b); });
+    return r;
+  }
+  function renderFriends() {
+    if (!me) return;
+    const pane = $("friendsPanel"); pane.innerHTML = "";
+    const accepted = [...reqIn, ...reqOut].filter(r => r.status === "accepted");
+    const friends = new Map(accepted.map(r => r.from === me.uid ? [r.to, r.toName] : [r.from, r.fromName]));
+    const pending = reqIn.filter(r => r.status === "pending");
+    const sent = new Map(reqOut.filter(r => r.status === "pending").map(r => [r.to, r.id]));
+    const gotFrom = new Set(pending.map(r => r.from));
+    $("reqBadge").textContent = pending.length; $("reqBadge").hidden = !pending.length;
+    const title = t => { const h = document.createElement("div"); h.className = "secTitle"; h.textContent = t; pane.appendChild(h); };
+    if (pending.length) {
+      title("ফ্রেন্ড রিকোয়েস্ট (" + pending.length + ")");
+      pending.forEach(r => pane.appendChild(frow(r.from, r.fromName || "সদস্য", [
+        ["কনফার্ম", async () => { try { await updateDoc(doc(db,"friendRequests",r.id), {status:"accepted"}); } catch(e) { alert("হয়নি: " + e.code); } }],
+        ["মুছুন", async () => { try { await deleteDoc(doc(db,"friendRequests",r.id)); } catch(e) { alert("হয়নি: " + e.code); } }, true]
+      ])));
+    }
+    title("আমার বন্ধু (" + friends.size + ")");
+    if (!friends.size) { const e = document.createElement("div"); e.className = "dmhint"; e.style.padding = "0 12px"; e.textContent = "এখনো কোনো বন্ধু নেই।"; pane.appendChild(e); }
+    friends.forEach((name, uid) => pane.appendChild(frow(uid, name || "সদস্য", [["💬 মেসেজ", () => { $("dmBtn").click(); $("friendId").value = uid; $("dmOpen").click(); }]])));
+    title("যাদের চিনতে পারেন");
+    people.filter(p => p.uid !== me.uid && !friends.has(p.uid) && !gotFrom.has(p.uid)).forEach(p => {
+      const rid = sent.get(p.uid);
+      pane.appendChild(frow(p.uid, p.name, [rid
+        ? ["অনুরোধ বাতিল", async () => { try { await deleteDoc(doc(db,"friendRequests",rid)); } catch(e) { alert("হয়নি: " + e.code); } }, true]
+        : ["➕ যোগ করুন", async () => { try { await setDoc(doc(db,"friendRequests",reqId(me.uid,p.uid)), {from:me.uid, to:p.uid, fromName:myName, toName:p.name, status:"pending", createdAt:serverTimestamp()}); } catch(e) { alert("অনুরোধ যায়নি: " + e.code); } }]
+      ]));
+    });
+  }
+  let profTok = 0;
+  const PHONE_RE = /^[+0-9 \-]{6,20}$/;
+  const seenViews = new Set(JSON.parse(localStorage.getItem("seenPosts") || "[]"));
+  const viewObserver = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.dataset.pid; viewObserver.unobserve(e.target);
+    if (!id || !me || seenViews.has(id)) return;
+    seenViews.add(id); localStorage.setItem("seenPosts", JSON.stringify([...seenViews].slice(-500)));
+    setDoc(doc(db, "posts", id, "views", me.uid), { at: serverTimestamp() }).catch(() => {});
+  }), { threshold: 0.6 });
+  function watchView(card, id) { card.dataset.pid = id; viewObserver.observe(card); }
+  async function countViews(id, el) {
+    try { const c = await getCountFromServer(collection(db, "posts", id, "views")); el.textContent = "👁 " + c.data().count + " জন দেখেছেন"; }
+    catch (e) { el.textContent = "👁 —"; }
+  }
+  function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function openProfile(uid, name) { switchTab("profile"); renderProfile(uid, name); }
+
+  function authBox() {
+    const b = mk("div", "pcard authForm");
+    b.innerHTML = "<b>প্রোফাইল খুলুন</b><div class='pinfo'>ইমেইল ও পাসওয়ার্ড দিয়ে প্রোফাইল খুললে যেকোনো ফোন থেকে লগইন করা যাবে।</div>"
+      + "<input id='suName' placeholder='আপনার নাম' maxlength='30'><input id='suEmail' type='email' placeholder='ইমেইল এড্রেস'>"
+      + "<input id='suPhone' type='tel' placeholder='ফোন নাম্বার'><input id='suPass' type='password' placeholder='পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)'>"
+      + "<button class='fbtn' id='suBtn' type='button'>প্রোফাইল খুলুন</button><hr>"
+      + "<b>আগে থেকে প্রোফাইল আছে? লগইন</b><input id='liEmail' type='email' placeholder='ইমেইল'><input id='liPass' type='password' placeholder='পাসওয়ার্ড'>"
+      + "<button class='fbtn gray' id='liBtn' type='button'>লগইন</button>";
+    const q = id => b.querySelector("#" + id);
+    q("suName").value = myName || "";
+    q("suBtn").onclick = async () => {
+      const nn = q("suName").value.trim().slice(0, 30), email = q("suEmail").value.trim(), phone = q("suPhone").value.trim(), pass = q("suPass").value;
+      if (!nn || !/^\S+@\S+\.\S+$/.test(email) || !PHONE_RE.test(phone) || pass.length < 6) { alert("নাম, সঠিক ইমেইল, সঠিক ফোন নাম্বার ও ৬+ অক্ষরের পাসওয়ার্ড দিন।"); return; }
+      try {
+        const res = await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(email, pass));
+        await setDoc(doc(db, "members", me.uid), { name: nn }, { merge: true });
+        await setDoc(doc(db, "contacts", me.uid), { email, phone });
+        myName = nn; localStorage.setItem("chatName", nn); $("myAvatar").textContent = nn.charAt(0).toUpperCase(); beat();
+        let msg = "প্রোফাইল খোলা হয়েছে।";
+        try { await sendEmailVerification(res.user); msg += " ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে।"; } catch (e) {}
+        alert(msg); renderProfile(me.uid, myName);
+      } catch (e) {
+        alert(e.code === "auth/email-already-in-use" ? "এই ইমেইলে আগেই প্রোফাইল আছে—নিচে লগইন করুন।" : e.code === "auth/operation-not-allowed" ? "Firebase-এ Email/Password চালু করা হয়নি।" : "প্রোফাইল খোলা যায়নি: " + e.code);
+      }
+    };
+    q("liBtn").onclick = async () => {
+      try { await signInWithEmailAndPassword(auth, q("liEmail").value.trim(), q("liPass").value); location.reload(); }
+      catch (e) { alert("লগইন হয়নি: " + e.code); }
+    };
+    return b;
+  }
+
+  async function renderProfile(uid, name) {
+    if (!me) return;
+    const tok = ++profTok, own = uid === me.uid, cu = auth.currentUser;
+    const pane = $("profilePanel"); pane.innerHTML = "";
+    const nmStr = own ? myName : (name || "সদস্য");
+    pane.appendChild(mk("div", "cover"));
+    const card = mk("div", "pcard");
+    const av = mk("div", "avatar", (nmStr || "?").trim().charAt(0).toUpperCase()); av.style.background = colorFor(nmStr || "");
+    const nm = mk("div", "pname", nmStr || "সদস্য");
+    if (own && isAdmin) nm.appendChild(mk("span", "tick", " ✔"));
+    card.append(av, nm);
+    if (own && isAdmin) card.appendChild(mk("div", "pinfo", "ভেরিফায়েড অ্যাডমিন"));
+    pane.appendChild(card);
+    if (!own) { const back = mk("button", "fbtn gray", "⬅️ আমার প্রোফাইল"); back.onclick = () => renderProfile(me.uid, myName); card.appendChild(back); }
+    let contact = null, denied = false;
+    try { const c = await getDoc(doc(db, "contacts", uid)); if (c.exists()) contact = c.data(); } catch (e) { denied = true; }
+    if (tok !== profTok) return;
+    if (own && cu.isAnonymous) pane.appendChild(authBox());
+    else {
+      const info = mk("div", "pinfo");
+      if (denied) info.textContent = "🔒 ইমেইল ও ফোন বন্ধু হলে দেখা যাবে।";
+      else info.append(mk("div", "", "📧 " + ((own ? cu.email : contact?.email) || "দেওয়া নেই")), mk("div", "", "📞 " + (contact?.phone || "দেওয়া নেই")));
+      card.appendChild(info);
+      if (own) {
+        card.appendChild(mk("div", "pinfo", cu.emailVerified ? "✅ ইমেইল ভেরিফায়েড" : "⚠️ ইমেইল ভেরিফাই বাকি"));
+        if (!cu.emailVerified) {
+          const rs = mk("button", "fbtn gray", "ভেরিফিকেশন মেইল আবার পাঠান");
+          rs.onclick = async () => { try { await sendEmailVerification(cu); alert("মেইল পাঠানো হয়েছে।"); } catch (e) { alert("পাঠানো যায়নি: " + e.code); } };
+          card.appendChild(rs);
+        }
+        const ed = mk("button", "fbtn", "✏️ এডিট");
+        ed.onclick = async () => {
+          const nn = (prompt("আপনার নাম", myName) || "").trim().slice(0, 30) || myName;
+          const ph = (prompt("ফোন নাম্বার", contact?.phone || "") || "").trim();
+          if (ph && !PHONE_RE.test(ph)) { alert("ফোন নাম্বার ঠিক নয়।"); return; }
+          try {
+            await setDoc(doc(db, "members", me.uid), { name: nn }, { merge: true });
+            await setDoc(doc(db, "contacts", me.uid), { email: cu.email || "", phone: ph });
+            myName = nn; localStorage.setItem("chatName", nn); $("myAvatar").textContent = nn.charAt(0).toUpperCase(); beat(); renderProfile(me.uid, myName);
+          } catch (e) { alert("সেভ হয়নি: " + e.code); }
+        };
+        const lo = mk("button", "fbtn gray", "লগআউট");
+        lo.onclick = async () => { await signOut(auth); localStorage.removeItem("chatName"); location.reload(); };
+        card.append(ed, lo);
+      }
+    }
+    pane.appendChild(mk("div", "secTitle", own ? "আমার পোস্ট" : nmStr + "-এর পোস্ট"));
+    let docs = [];
+    try { const sn = await getDocs(query(collection(db, "posts"), where("uid", "==", uid), limit(30))); docs = sn.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); } catch (e) {}
+    if (tok !== profTok) return;
+    docs.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    if (!docs.length) { const e = mk("div", "dmhint", "এখনো কোনো পোস্ট নেই।"); e.style.padding = "0 12px 12px"; pane.appendChild(e); }
+    docs.forEach(po => {
+      const c = mk("article", "postCard"), h = mk("div", "postHead"), w = mk("div");
+      const a2 = mk("div", "avatar", (nmStr || "?").trim().charAt(0).toUpperCase()); a2.style.background = colorFor(nmStr || "");
+      w.append(mk("div", "postName", nmStr), mk("div", "postTime", (po.createdAt?.toDate ? po.createdAt.toDate().toLocaleString("bn-BD") : "এখন") + " · 🌐"));
+      if (own) { const v = mk("div", "postTime", "👁 ..."); w.appendChild(v); countViews(po.id, v); }
+      h.append(a2, w);
+      c.append(h, mk("div", "postBody", po.text || ""), mk("div", "postStat", "👍 " + (po.likes?.length || 0)));
+      pane.appendChild(c);
+    });
+  }
 
   // ---- ব্যক্তিগত ইনবক্স: বন্ধুদের User ID দিয়ে ১-টু-১ চ্যাট ----
   const dmPanel = $("dmPanel");
