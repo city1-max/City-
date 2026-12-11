@@ -813,12 +813,16 @@
     gbody.append(cbAI, cb2P, nbBot, nb, lbBot, lb, list);
 
     if (unsubList) unsubList();
-    const q = query(collection(db, "games"), orderBy("createdAt", "desc"), limit(10));
+    // শেষ হয়ে যাওয়া পুরনো গেম (৩০ মিনিটের বেশি আগে বানানো) মুছে ফেলা
+    cleanupFinishedGames();
+    const q = query(collection(db, "games"), orderBy("createdAt", "desc"), limit(20));
     unsubList = onSnapshot(q, (snap) => {
       list.innerHTML = "";
-      if (snap.empty) { list.textContent = "এখনো কোনো অনলাইন গেম নেই। নতুন গেম শুরু করুন!"; return; }
+      let shown = 0;
       snap.forEach((d) => {
         const g = d.data({ serverTimestamps: "estimate" });
+        if (g.status === "done") return; // শেষ হওয়া গেম তালিকায় দেখানো হবে না
+        shown++;
         const item = document.createElement("div");
         item.className = "gitem";
         const left = document.createElement("div");
@@ -842,7 +846,20 @@
         item.append(left, b);
         list.appendChild(item);
       });
+      if (!shown) list.textContent = "এখন কোনো চলমান বা অপেক্ষারত গেম নেই। নতুন গেম শুরু করুন!";
     });
+  }
+
+  async function cleanupFinishedGames() {
+    try {
+      const sn = await getDocs(query(collection(db, "games"), where("status", "==", "done"), limit(50)));
+      const cutoff = Date.now() - 30 * 60 * 1000;
+      sn.forEach((d) => {
+        const t = d.data().createdAt;
+        const ms = t && t.toMillis ? t.toMillis() : 0;
+        if (ms < cutoff) deleteDoc(doc(db, "games", d.id)).catch(() => {});
+      });
+    } catch (e) {}
   }
 
   // =========================================================
