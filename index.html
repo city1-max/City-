@@ -232,6 +232,7 @@
   <div id="bar" class="chat-hidden">
     <button id="photoBtn" title="ছবি">📷</button>
     <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="avatarFile" accept="image/*" hidden>
     <input id="text" placeholder="মেসেজ লিখুন..." autocomplete="off">
     <button id="send">পাঠান</button>
   </div>
@@ -304,6 +305,7 @@
       askName();
     }
     $("myAvatar").textContent = (myName || "?").trim().charAt(0).toUpperCase();
+    setPhoto($("myAvatar"), user.uid);
     await setDoc(doc(db, "members", user.uid), { name: myName }, { merge: true });
     if (!started) { started = true; startChat(); watchFeed(); watchFriends(); }
     if (isAdmin) watchMembers();
@@ -360,6 +362,41 @@
 
 
   function colorFor(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return "hsl("+h+",55%,45%)";}
+
+  // ---- প্রোফাইল ছবি ----
+  const photoCache = new Map();
+  function getPhoto(u) {
+    if (!photoCache.has(u)) photoCache.set(u, getDoc(doc(db, "members", u)).then(s => (s.exists() && s.data().photo) || "").catch(() => ""));
+    return photoCache.get(u);
+  }
+  function setPhoto(el, u) {
+    getPhoto(u).then(p => {
+      if (p && p.startsWith("data:image/")) { el.style.background = 'center/cover no-repeat url("' + p + '")'; el.textContent = ""; }
+    });
+  }
+  $("avatarFile").onchange = (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f || !me) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        const S = 160, side = Math.min(img.width, img.height);
+        const c = document.createElement("canvas"); c.width = S; c.height = S;
+        c.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+        const data = c.toDataURL("image/jpeg", 0.7);
+        try {
+          await setDoc(doc(db, "members", me.uid), { photo: data }, { merge: true });
+          photoCache.set(me.uid, Promise.resolve(data));
+          setPhoto($("myAvatar"), me.uid);
+          renderProfile(me.uid, myName);
+        } catch (err) { alert("ছবি সেভ হয়নি: " + err.code); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
   function watchFeed() {
     if (unsubFeed) unsubFeed();
     const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
@@ -373,7 +410,7 @@
         const card = document.createElement("article"); card.className = "postCard";
         const meta = document.createElement("div"); meta.className = "postHead";
         const nmText = post.name || "সদস্য";
-        const av = document.createElement("div"); av.className = "avatar"; av.textContent = nmText.trim().charAt(0).toUpperCase(); av.style.background = colorFor(nmText);
+        const av = document.createElement("div"); av.className = "avatar"; av.textContent = nmText.trim().charAt(0).toUpperCase(); av.style.background = colorFor(nmText); setPhoto(av, post.uid);
         const who = document.createElement("div");
         const nm = document.createElement("div"); nm.className = "postName"; nm.textContent = nmText; nm.style.cursor = "pointer"; nm.onclick = () => openProfile(post.uid, nmText);
         const tm = document.createElement("div"); tm.className = "postTime"; tm.textContent = (post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString("bn-BD") : "এখন") + " · 🌐";
@@ -514,7 +551,7 @@
   }
   function frow(uid, name, btns) {
     const r = document.createElement("div"); r.className = "frow";
-    const av = document.createElement("div"); av.className = "avatar"; av.textContent = name.trim().charAt(0).toUpperCase(); av.style.background = colorFor(name);
+    const av = document.createElement("div"); av.className = "avatar"; av.textContent = name.trim().charAt(0).toUpperCase(); av.style.background = colorFor(name); setPhoto(av, uid);
     const nm = document.createElement("div"); nm.className = "fname"; nm.textContent = name; nm.style.cursor = "pointer"; nm.onclick = () => openProfile(uid, name);
     r.append(av, nm);
     btns.forEach(([t, fn, gray]) => { const b = document.createElement("button"); b.className = "fbtn" + (gray ? " gray" : ""); b.textContent = t; b.onclick = fn; r.appendChild(b); });
@@ -584,7 +621,7 @@
         const res = await linkWithCredential(auth.currentUser, EmailAuthProvider.credential(email, pass));
         await setDoc(doc(db, "members", me.uid), { name: nn }, { merge: true });
         await setDoc(doc(db, "contacts", me.uid), { email, phone });
-        myName = nn; localStorage.setItem("chatName", nn); $("myAvatar").textContent = nn.charAt(0).toUpperCase(); beat();
+        myName = nn; localStorage.setItem("chatName", nn); $("myAvatar").textContent = nn.charAt(0).toUpperCase(); setPhoto($("myAvatar"), me.uid); beat();
         let msg = "প্রোফাইল খোলা হয়েছে।";
         try { await sendEmailVerification(res.user); msg += " ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে।"; } catch (e) {}
         alert(msg); renderProfile(me.uid, myName);
@@ -606,10 +643,11 @@
     const nmStr = own ? myName : (name || "সদস্য");
     pane.appendChild(mk("div", "cover"));
     const card = mk("div", "pcard");
-    const av = mk("div", "avatar", (nmStr || "?").trim().charAt(0).toUpperCase()); av.style.background = colorFor(nmStr || "");
+    const av = mk("div", "avatar", (nmStr || "?").trim().charAt(0).toUpperCase()); av.style.background = colorFor(nmStr || ""); setPhoto(av, uid);
     const nm = mk("div", "pname", nmStr || "সদস্য");
     if (own && isAdmin) nm.appendChild(mk("span", "tick", " ✔"));
     card.append(av, nm);
+    if (own) { const pb = mk("button", "fbtn gray", "📷 প্রোফাইল ছবি বদলান"); pb.onclick = () => $("avatarFile").click(); card.appendChild(pb); }
     if (own && isAdmin) card.appendChild(mk("div", "pinfo", "ভেরিফায়েড অ্যাডমিন"));
     pane.appendChild(card);
     if (!own) { const back = mk("button", "fbtn gray", "⬅️ আমার প্রোফাইল"); back.onclick = () => renderProfile(me.uid, myName); card.appendChild(back); }
@@ -637,7 +675,7 @@
           try {
             await setDoc(doc(db, "members", me.uid), { name: nn }, { merge: true });
             await setDoc(doc(db, "contacts", me.uid), { email: cu.email || "", phone: ph });
-            myName = nn; localStorage.setItem("chatName", nn); $("myAvatar").textContent = nn.charAt(0).toUpperCase(); beat(); renderProfile(me.uid, myName);
+            myName = nn; localStorage.setItem("chatName", nn); $("myAvatar").textContent = nn.charAt(0).toUpperCase(); setPhoto($("myAvatar"), me.uid); beat(); renderProfile(me.uid, myName);
           } catch (e) { alert("সেভ হয়নি: " + e.code); }
         };
         const lo = mk("button", "fbtn gray", "লগআউট");
@@ -653,7 +691,7 @@
     if (!docs.length) { const e = mk("div", "dmhint", "এখনো কোনো পোস্ট নেই।"); e.style.padding = "0 12px 12px"; pane.appendChild(e); }
     docs.forEach(po => {
       const c = mk("article", "postCard"), h = mk("div", "postHead"), w = mk("div");
-      const a2 = mk("div", "avatar", (nmStr || "?").trim().charAt(0).toUpperCase()); a2.style.background = colorFor(nmStr || "");
+      const a2 = mk("div", "avatar", (nmStr || "?").trim().charAt(0).toUpperCase()); a2.style.background = colorFor(nmStr || ""); setPhoto(a2, uid);
       w.append(mk("div", "postName", nmStr), mk("div", "postTime", (po.createdAt?.toDate ? po.createdAt.toDate().toLocaleString("bn-BD") : "এখন") + " · 🌐"));
       if (own) { const v = mk("div", "postTime", "👁 ..."); w.appendChild(v); countViews(po.id, v); }
       h.append(a2, w);
