@@ -11,7 +11,7 @@
   header { padding: 10px 14px; background: #1a73e8; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   header .title { font-weight: 600; font-size: 17px; }
   header .info { font-size: 12px; opacity: .95; }
-  .hbtn { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 12px; padding: 6px 10px; font-size: 13px; }
+  .hbtn { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 12px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
   #hright { display: flex; gap: 6px; }
   #messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
   .msg { max-width: 82%; padding: 8px 12px; border-radius: 14px; background: #e9ecef; word-wrap: break-word; }
@@ -40,9 +40,9 @@
   #gamePanel { display: none; position: absolute; inset: 0; background: #fff; z-index: 5; flex-direction: column; }
   #gamePanel.open { display: flex; }
   #gamePanel .gh { padding: 12px 14px; background: #34a853; color: #fff; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
-  #gamePanel .gh button { background: rgba(255,255,255,.25); color: #fff; border: 0; border-radius: 12px; padding: 6px 12px; font-size: 14px; }
+  #gamePanel .gh button { background: rgba(255,255,255,.25); color: #fff; border: 0; border-radius: 12px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
   #gbody { flex: 1; overflow-y: auto; padding: 14px; }
-  .bigbtn { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #34a853; color: #fff; font-size: 17px; margin-bottom: 14px; }
+  .bigbtn { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #34a853; color: #fff; font-size: 17px; margin-bottom: 10px; cursor: pointer; font-weight: 600; }
   .gitem { padding: 12px; border: 1px solid #ddd; border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .gitem small { color: #666; }
   .gstatus { font-size: 18px; text-align: center; margin: 8px 0 14px; min-height: 28px; }
@@ -52,20 +52,57 @@
   .center { text-align: center; }
 
   /* লুডু বোর্ড */
-  .ludo-board { display:grid; grid-template-columns:repeat(14,minmax(0,1fr)); gap:2px; width:min(94vw,390px); margin:12px auto; aspect-ratio:1; background:#d7dce2; padding:3px; border-radius:10px; }
-  .ludo-cell { min-width:0; border-radius:3px; background:#fff; display:flex; align-items:center; justify-content:center; font-size:clamp(8px,2.2vw,13px); position:relative; }
-  .ludo-cell.track { background:#f5f5f5; border:1px solid #ddd; }
-  .ludo-cell.red { background:#ffd9d9; } .ludo-cell.blue { background:#d9e8ff; }
-  .ludo-cell.green { background:#d9f5df; } .ludo-cell.yellow { background:#fff1bd; }
-  .ludo-cell.center { background:#e9ecef; font-size:10px; font-weight:700; }
-  .ludo-pieces { display:flex; flex-wrap:wrap; gap:1px; justify-content:center; }
-  .ludo-piece { border:0; border-radius:50%; width:clamp(9px,2.5vw,16px); height:clamp(9px,2.5vw,16px); padding:0; color:#fff; font-size:9px; line-height:1; }
   .ludo-controls { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin:10px 0; }
   .ludo-controls button { border:0; border-radius:10px; padding:9px 11px; background:#1a73e8; color:white; }
   .ludo-controls button:disabled { opacity:.45; }
   .ludo-players { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; font-size:12px; }
   .ludo-player { padding:6px 8px; border-radius:9px; background:#f1f3f4; }
 
+  /* Disc Pool / Carrom স্টাইল */
+  .carrom-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .carrom-hud {
+    width: 100%;
+    max-width: 390px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #3b2314;
+    color: #fff;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+  }
+  .carrom-pbox { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+  .carrom-pbox.active { color: #ffd54f; font-weight: 700; }
+  .carrom-score { font-size: 16px; font-weight: 800; }
+  .carrom-status { font-size: 13px; color: #5d2e12; font-weight: 600; text-align: center; min-height: 20px; margin-bottom: 6px; }
+  #carromCanvas {
+    width: min(88vw, 370px);
+    height: min(88vw, 370px);
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    touch-action: none;
+    display: block;
+  }
+  .carrom-ctl {
+    width: 100%;
+    max-width: 390px;
+    margin-top: 8px;
+    background: #f1f3f4;
+    padding: 8px 12px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .carrom-ctl input[type=range] { flex: 1; accent-color: #d97706; height: 26px; }
 
   /* Social feed */
   #socialNav{display:flex;gap:8px;padding:8px;background:#fff;border-bottom:1px solid #e4e6eb}
@@ -406,7 +443,6 @@
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        // Spark plan: keep image data small because this prototype stores it in Firestore.
         const max = 480, scale = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement("canvas");
         c.width = Math.max(1, Math.round(img.width * scale));
@@ -457,8 +493,6 @@
       $("members").textContent = " · 👥 মেম্বার: " + snap.size;
     });
   }
-
-
 
   // ---- বন্ধু, ফ্রেন্ড রিকোয়েস্ট ও প্রোফাইল ----
   let reqIn = [], reqOut = [], people = [];
@@ -684,7 +718,6 @@
       return;
     }
     try {
-      // Members map is used by the Firestore rules to restrict access to the two participants.
       await setDoc(doc(db, "privateChats", activeDmId), {
         members: [me.uid, activeFriendUid].sort()
       }, { merge: true });
@@ -700,16 +733,23 @@
   $("dmText").addEventListener("keydown", e => { if (e.key === "Enter") sendDm(); });
 
   // =========================================================
-  // 🎮 গেম: টিক-ট্যাক-টো (২ জন, রিয়েলটাইম)
+  // 🎮 গেম হাব: টিক-ট্যাক-টো, লুডু এবং Disc Pool (ক্যারাম)
   // =========================================================
   const panel = $("gamePanel"), gbody = $("gbody");
   let unsubList = null, unsubGame = null;
+  let carromAnimId = null, carromCleanup = null;
   const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  function stopCarrom() {
+    if (carromAnimId) { cancelAnimationFrame(carromAnimId); carromAnimId = null; }
+    if (carromCleanup) { carromCleanup(); carromCleanup = null; }
+  }
 
   $("gameBtn").onclick = () => { panel.classList.add("open"); showList(); };
   $("gclose").onclick = () => {
     if (unsubList) { unsubList(); unsubList = null; }
     if (unsubGame) { unsubGame(); unsubGame = null; }
+    stopCarrom();
     panel.classList.remove("open");
   };
 
@@ -720,25 +760,41 @@
 
   function showList() {
     if (unsubGame) { unsubGame(); unsubGame = null; }
+    stopCarrom();
     $("gtitle").textContent = "🎮 গেম";
     gbody.innerHTML = "";
+
+    const cbAI = document.createElement("button");
+    cbAI.className = "bigbtn";
+    cbAI.style.background = "linear-gradient(135deg, #1e88e5, #1565c0)";
+    cbAI.textContent = "🎯 Disc Pool / ক্যারাম (🤖 কম্পিউটার)";
+    cbAI.onclick = () => openCarrom("ai");
+
+    const cb2P = document.createElement("button");
+    cb2P.className = "bigbtn";
+    cb2P.style.background = "linear-gradient(135deg, #8d6e63, #5d4037)";
+    cb2P.textContent = "🎯 Disc Pool / ক্যারাম (👥 ২ জন)";
+    cb2P.onclick = () => openCarrom("2p");
+
     const nb = document.createElement("button");
     nb.className = "bigbtn";
     nb.textContent = "➕ নতুন টিক-ট্যাক-টো (⭕❌)";
     nb.onclick = newGame;
+
     const lb = document.createElement("button");
     lb.className = "bigbtn";
     lb.style.background = "#e0a000";
     lb.textContent = "🎲 নতুন অনলাইন লুডু";
     lb.onclick = newLudoGame;
+
     const list = document.createElement("div");
-    gbody.append(nb, lb, list);
+    gbody.append(cbAI, cb2P, nb, lb, list);
 
     if (unsubList) unsubList();
     const q = query(collection(db, "games"), orderBy("createdAt", "desc"), limit(10));
     unsubList = onSnapshot(q, (snap) => {
       list.innerHTML = "";
-      if (snap.empty) { list.textContent = "এখনো কোনো গেম নেই। নতুন গেম শুরু করুন!"; return; }
+      if (snap.empty) { list.textContent = "এখনো কোনো অনলাইন গেম নেই। নতুন গেম শুরু করুন!"; return; }
       snap.forEach((d) => {
         const g = d.data({ serverTimestamps: "estimate" });
         const item = document.createElement("div");
@@ -756,6 +812,7 @@
         const b = document.createElement("button");
         b.className = "hbtn";
         b.style.background = "#34a853";
+        b.style.color = "#fff";
         b.textContent = g.type === "ludo"
           ? (g.status === "waiting" && !g.players.some(p=>p.uid===me.uid) ? "Join" : "দেখুন")
           : (g.status === "waiting" && g.X.uid !== me.uid ? "Join" : "দেখুন");
@@ -766,6 +823,462 @@
     });
   }
 
+  // =========================================================
+  // 🎯 Disc Pool / Carrom (কম্পিউটার AI ও ২ জন)
+  // =========================================================
+  function openCarrom(mode) {
+    if (unsubList) { unsubList(); unsubList = null; }
+    if (unsubGame) { unsubGame(); unsubGame = null; }
+    stopCarrom();
+
+    $("gtitle").textContent = mode === "ai" ? "🎯 Disc Pool (vs কম্পিউটার)" : "🎯 Disc Pool (২ জন)";
+    gbody.innerHTML = "";
+
+    const wrap = mk("div", "carrom-wrap");
+    const hud = mk("div", "carrom-hud");
+    const p0box = mk("div", "carrom-pbox active");
+    const p0name = mk("span", "", "⚪ " + (myName || "প্লেয়ার ১") + " (সাদা)");
+    const p0score = mk("span", "carrom-score", "0 / 9");
+    p0box.append(p0name, p0score);
+
+    const p1box = mk("div", "carrom-pbox");
+    p1box.style.textAlign = "right";
+    const p1name = mk("span", "", mode === "ai" ? "🤖 কম্পিউটার (কালো)" : "⚫ প্লেয়ার ২ (কালো)");
+    const p1score = mk("span", "carrom-score", "0 / 9");
+    p1box.append(p1name, p1score);
+
+    hud.append(p0box, p1box);
+
+    const statusEl = mk("div", "carrom-status", "স্ট্রাইকার টেনে শট নিন");
+    const canvas = document.createElement("canvas");
+    canvas.id = "carromCanvas";
+    canvas.width = 600;
+    canvas.height = 600;
+    const ctx = canvas.getContext("2d");
+
+    const ctl = mk("div", "carrom-ctl");
+    const lbl = mk("span", "", "অবস্থান:");
+    const slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "155";
+    slider.max = "445";
+    slider.value = "300";
+    ctl.append(lbl, slider);
+
+    const btnRow = mk("div", "ludo-controls");
+    const restartBtn = mk("button", "lbtn", "🔄 নতুন বোর্ড");
+    restartBtn.onclick = () => openCarrom(mode);
+    const backBtn = mk("button", "lbtn gray", "⬅️ গেমের তালিকা");
+    backBtn.onclick = showList;
+    btnRow.append(restartBtn, backBtn);
+
+    wrap.append(hud, statusEl, canvas, ctl, btnRow);
+    gbody.appendChild(wrap);
+
+    const SIZE = 600, RIM = 38, POCKET_R = 26, COIN_R = 14, STRIKER_R = 19, FRICTION = 0.985;
+    const POCKETS = [
+      { x: RIM + 16, y: RIM + 16 },
+      { x: SIZE - RIM - 16, y: RIM + 16 },
+      { x: RIM + 16, y: SIZE - RIM - 16 },
+      { x: SIZE - RIM - 16, y: SIZE - RIM - 16 }
+    ];
+
+    let turn = 0;
+    let coins = [];
+    let striker = null;
+    let state = "aim";
+    let dragging = false;
+    let dragPos = { x: 0, y: 0 };
+    let pocketedThisTurn = [];
+    let queenPocketedBy = null;
+    let pendingQueen = null;
+    let aiTimer = null;
+
+    function setupCoins() {
+      coins = [];
+      const cx = SIZE / 2, cy = SIZE / 2;
+      coins.push({ x: cx, y: cy, vx: 0, vy: 0, r: COIN_R, type: "red", active: true });
+      const d1 = COIN_R * 2.05;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        coins.push({
+          x: cx + Math.cos(a) * d1, y: cy + Math.sin(a) * d1,
+          vx: 0, vy: 0, r: COIN_R, type: i % 2 === 0 ? "white" : "black", active: true
+        });
+      }
+      const d2 = COIN_R * 4.1;
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        coins.push({
+          x: cx + Math.cos(a) * d2, y: cy + Math.sin(a) * d2,
+          vx: 0, vy: 0, r: COIN_R, type: i % 2 === 0 ? "white" : "black", active: true
+        });
+      }
+    }
+
+    function baselineY(p) { return p === 0 ? SIZE - 112 : 112; }
+
+    function resetStriker() {
+      const y = baselineY(turn);
+      let x = 300;
+      for (let offset = 0; offset <= 140; offset += 15) {
+        for (const dir of [0, -1, 1]) {
+          const testX = 300 + dir * offset;
+          if (testX < 155 || testX > 445) continue;
+          if (!coins.some(c => c.active && Math.hypot(c.x - testX, c.y - y) < c.r + STRIKER_R + 3)) {
+            x = testX; offset = 999; break;
+          }
+        }
+      }
+      striker = { x, y, vx: 0, vy: 0, r: STRIKER_R, active: true };
+      slider.value = x;
+      pocketedThisTurn = [];
+      dragging = false;
+
+      if (mode === "ai" && turn === 1) {
+        state = "ai_think";
+        slider.disabled = true;
+        statusEl.textContent = "🤖 কম্পিউটার নিশানা ঠিক করছে...";
+        aiTimer = setTimeout(aiTakeShot, 800);
+      } else {
+        state = "aim";
+        slider.disabled = false;
+        statusEl.textContent = (turn === 0 ? "⚪ " + (myName || "প্লেয়ার ১") : "⚫ প্লেয়ার ২") + "-এর চাল: স্ট্রাইকার টেনে শট নিন";
+      }
+    }
+
+    slider.oninput = () => {
+      if (state !== "aim") return;
+      const x = Number(slider.value);
+      const y = baselineY(turn);
+      if (!coins.some(c => c.active && Math.hypot(c.x - x, c.y - y) < c.r + STRIKER_R + 2)) {
+        striker.x = x;
+      }
+    };
+
+    function getCanvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * SIZE,
+        y: ((e.clientY - rect.top) / rect.height) * SIZE
+      };
+    }
+
+    const onDown = (e) => {
+      if (state !== "aim") return;
+      const p = getCanvasPoint(e);
+      if (Math.hypot(p.x - striker.x, p.y - striker.y) <= STRIKER_R + 32) {
+        dragging = true;
+        dragPos = p;
+      }
+    };
+    const onMove = (e) => {
+      if (!dragging || state !== "aim") return;
+      dragPos = getCanvasPoint(e);
+    };
+    const onUp = () => {
+      if (!dragging || state !== "aim") return;
+      dragging = false;
+      const dx = striker.x - dragPos.x;
+      const dy = striker.y - dragPos.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 12) return;
+      const power = Math.min(dist, 150) * 0.19;
+      const angle = Math.atan2(dy, dx);
+      striker.vx = Math.cos(angle) * power;
+      striker.vy = Math.sin(angle) * power;
+      state = "moving";
+      slider.disabled = true;
+      statusEl.textContent = "শট নেওয়া হয়েছে...";
+    };
+
+    canvas.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+
+    function normalizeAngle(a) {
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      return a;
+    }
+
+    function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+      const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+      if (!l2) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+    }
+
+    function aiTakeShot() {
+      if (state !== "ai_think") return;
+      const targets = coins.filter(c => c.active && (c.type === "black" || (c.type === "red" && queenPocketedBy === null)));
+      const pool = targets.length ? targets : coins.filter(c => c.active);
+      if (!pool.length) return;
+
+      let bestShot = null, bestScore = -Infinity;
+      for (const coin of pool) {
+        for (const pocket of POCKETS) {
+          const toPocketAngle = Math.atan2(pocket.y - coin.y, pocket.x - coin.x);
+          const ghostX = coin.x - Math.cos(toPocketAngle) * (COIN_R + STRIKER_R - 2);
+          const ghostY = coin.y - Math.sin(toPocketAngle) * (COIN_R + STRIKER_R - 2);
+
+          for (let sx = 165; sx <= 435; sx += 15) {
+            const sy = baselineY(1);
+            if (coins.some(c => c.active && Math.hypot(c.x - sx, c.y - sy) < c.r + STRIKER_R + 3)) continue;
+            const shotAngle = Math.atan2(ghostY - sy, ghostX - sx);
+            const cutDiff = Math.abs(normalizeAngle(shotAngle - toPocketAngle));
+            if (cutDiff > 1.05) continue;
+
+            const distToCoin = Math.hypot(ghostX - sx, ghostY - sy);
+            const distToPocket = Math.hypot(pocket.x - coin.x, pocket.y - coin.y);
+            let blocked = 0;
+            for (const other of coins) {
+              if (!other.active || other === coin) continue;
+              if (pointToSegmentDist(other.x, other.y, sx, sy, ghostX, ghostY) < COIN_R + STRIKER_R) blocked += 120;
+            }
+            const score = 300 - cutDiff * 140 - distToCoin * 0.25 - distToPocket * 0.3 - blocked + (coin.type === "red" ? 25 : 0);
+            if (score > bestScore) {
+              bestScore = score;
+              bestShot = { sx, angle: shotAngle, dist: distToCoin + distToPocket };
+            }
+          }
+        }
+      }
+
+      if (bestShot) {
+        striker.x = bestShot.sx;
+        slider.value = bestShot.sx;
+        const jitter = (Math.random() - 0.5) * 0.045;
+        const speed = Math.min(26, Math.max(15, bestShot.dist * 0.042));
+        striker.vx = Math.cos(bestShot.angle + jitter) * speed;
+        striker.vy = Math.sin(bestShot.angle + jitter) * speed;
+      } else {
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        striker.x = 300;
+        const a = Math.atan2(target.y - striker.y, target.x - striker.x);
+        striker.vx = Math.cos(a) * 21;
+        striker.vy = Math.sin(a) * 21;
+      }
+      state = "moving";
+      statusEl.textContent = "🤖 কম্পিউটার শট নিয়েছে!";
+    }
+
+    function updatePhysics() {
+      if (state !== "moving") return;
+      const all = striker.active ? [...coins.filter(c => c.active), striker] : coins.filter(c => c.active);
+
+      for (const b of all) {
+        b.x += b.vx; b.y += b.vy;
+        b.vx *= FRICTION; b.vy *= FRICTION;
+        if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
+        if (b.x - b.r < RIM) { b.x = RIM + b.r; b.vx = Math.abs(b.vx) * 0.85; }
+        if (b.x + b.r > SIZE - RIM) { b.x = SIZE - RIM - b.r; b.vx = -Math.abs(b.vx) * 0.85; }
+        if (b.y - b.r < RIM) { b.y = RIM + b.r; b.vy = Math.abs(b.vy) * 0.85; }
+        if (b.y + b.r > SIZE - RIM) { b.y = SIZE - RIM - b.r; b.vy = -Math.abs(b.vy) * 0.85; }
+      }
+
+      for (let i = 0; i < all.length; i++) {
+        for (let j = i + 1; j < all.length; j++) {
+          const a = all[i], b = all[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.r + b.r;
+          if (dist > 0 && dist < minDist) {
+            const nx = dx / dist, ny = dy / dist;
+            const overlap = (minDist - dist) / 2;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            b.x += nx * overlap; b.y += ny * overlap;
+            const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+            if (velAlongNormal < 0) {
+              const imp = -(1 + 0.9) * velAlongNormal / 2;
+              a.vx -= imp * nx; a.vy -= imp * ny;
+              b.vx += imp * nx; b.vy += imp * ny;
+            }
+          }
+        }
+      }
+
+      for (const b of all) {
+        if (!b.active) continue;
+        for (const p of POCKETS) {
+          if (Math.hypot(b.x - p.x, b.y - p.y) < POCKET_R - 3) {
+            b.active = false; b.vx = 0; b.vy = 0;
+            pocketedThisTurn.push(b === striker ? "striker" : b.type);
+            break;
+          }
+        }
+      }
+
+      if (!all.some(b => b.active && (Math.abs(b.vx) > 0 || Math.abs(b.vy) > 0))) {
+        endTurn();
+      }
+    }
+
+    function updateHUD() {
+      const whiteDone = 9 - coins.filter(c => c.active && c.type === "white").length;
+      const blackDone = 9 - coins.filter(c => c.active && c.type === "black").length;
+      p0score.textContent = `${whiteDone} / 9` + (queenPocketedBy === 0 ? " 👑" : "");
+      p1score.textContent = `${blackDone} / 9` + (queenPocketedBy === 1 ? " 👑" : "");
+      p0box.classList.toggle("active", turn === 0);
+      p1box.classList.toggle("active", turn === 1);
+    }
+
+    function endTurn() {
+      const myColor = turn === 0 ? "white" : "black";
+      const foul = pocketedThisTurn.includes("striker");
+      const gotOwn = pocketedThisTurn.includes(myColor);
+      const gotRed = pocketedThisTurn.includes("red");
+
+      if (foul) {
+        const returnCoin = coins.find(c => !c.active && c.type === myColor);
+        if (returnCoin) { returnCoin.active = true; returnCoin.x = SIZE / 2; returnCoin.y = SIZE / 2; }
+        if (gotRed || pendingQueen === turn) {
+          const redCoin = coins.find(c => c.type === "red");
+          if (redCoin) { redCoin.active = true; redCoin.x = SIZE / 2; redCoin.y = SIZE / 2; }
+          pendingQueen = null;
+        }
+      } else {
+        if (gotRed) {
+          if (gotOwn) { queenPocketedBy = turn; pendingQueen = null; }
+          else { pendingQueen = turn; }
+        } else if (pendingQueen === turn) {
+          if (gotOwn) { queenPocketedBy = turn; pendingQueen = null; }
+          else {
+            const redCoin = coins.find(c => c.type === "red");
+            if (redCoin) { redCoin.active = true; redCoin.x = SIZE / 2; redCoin.y = SIZE / 2; }
+            pendingQueen = null;
+          }
+        }
+      }
+
+      updateHUD();
+
+      const whiteLeft = coins.filter(c => c.active && c.type === "white").length;
+      const blackLeft = coins.filter(c => c.active && c.type === "black").length;
+      const redActive = coins.some(c => c.active && c.type === "red");
+
+      if (!redActive && pendingQueen === null && (whiteLeft === 0 || blackLeft === 0)) {
+        const winner = whiteLeft === 0 ? 0 : 1;
+        state = "over";
+        slider.disabled = true;
+        statusEl.textContent = winner === 0 ? "🏆 " + (myName || "প্লেয়ার ১") + " জয়ী!" : (mode === "ai" ? "🤖 কম্পিউটার জয়ী!" : "🏆 প্লেয়ার ২ জয়ী!");
+        return;
+      }
+
+      const keepTurn = !foul && (gotOwn || pendingQueen === turn);
+      if (!keepTurn) turn = 1 - turn;
+      updateHUD();
+      resetStriker();
+    }
+
+    function drawDisc(x, y, r, type) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = type === "white" ? "#fafafa" : type === "black" ? "#263238" : type === "red" ? "#e53935" : "#00acc1";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = type === "black" ? "#546e7a" : "#37474f";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.58, 0, Math.PI * 2);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = type === "white" ? "#bdbdbd" : "rgba(255,255,255,0.35)";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      ctx.fillStyle = "#5d2e12";
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.fillStyle = "#f4dfb6";
+      ctx.fillRect(RIM, RIM, SIZE - RIM * 2, SIZE - RIM * 2);
+
+      ctx.strokeStyle = "#c62828";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(SIZE / 2, SIZE / 2, 72, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(198, 40, 40, 0.15)";
+      ctx.beginPath();
+      ctx.arc(SIZE / 2, SIZE / 2, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#4e342e";
+      ctx.lineWidth = 2;
+      [112, SIZE - 112].forEach(y => {
+        ctx.beginPath();
+        ctx.moveTo(155, y - 14); ctx.lineTo(445, y - 14);
+        ctx.moveTo(155, y + 14); ctx.lineTo(445, y + 14);
+        ctx.stroke();
+        [155, 445].forEach(x => {
+          ctx.fillStyle = "#d32f2f";
+          ctx.beginPath();
+          ctx.arc(x, y, 14, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+
+      for (const p of POCKETS) {
+        ctx.fillStyle = "#1b1b1b";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, POCKET_R, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#3e2723";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      for (const c of coins) if (c.active) drawDisc(c.x, c.y, c.r, c.type);
+      if (striker && striker.active) drawDisc(striker.x, striker.y, striker.r, "striker");
+
+      if (dragging && state === "aim") {
+        const dx = striker.x - dragPos.x;
+        const dy = striker.y - dragPos.y;
+        const dist = Math.min(Math.hypot(dx, dy), 150);
+        const angle = Math.atan2(dy, dx);
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = "#1565c0";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(striker.x, striker.y);
+        ctx.lineTo(striker.x + Math.cos(angle) * (dist * 2.1), striker.y + Math.sin(angle) * (dist * 2.1));
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(211, 47, 47, 0.7)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(striker.x, striker.y);
+        ctx.lineTo(striker.x - Math.cos(angle) * dist, striker.y - Math.sin(angle) * dist);
+        ctx.stroke();
+      }
+    }
+
+    function loop() {
+      updatePhysics();
+      draw();
+      carromAnimId = requestAnimationFrame(loop);
+    }
+
+    carromCleanup = () => {
+      if (aiTimer) clearTimeout(aiTimer);
+      canvas.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+
+    setupCoins();
+    resetStriker();
+    updateHUD();
+    loop();
+  }
+
+  // ---- টিক-ট্যাক-টো ----
   async function newGame() {
     const ref = await addDoc(collection(db, "games"), {
       type: "ttt", board: Array(9).fill(""), status: "waiting",
@@ -778,6 +1291,7 @@
   function openGame(id) {
     if (unsubList) { unsubList(); unsubList = null; }
     if (unsubGame) unsubGame();
+    stopCarrom();
     const ref = doc(db, "games", id);
     $("gtitle").textContent = "❌⭕ টিক-ট্যাক-টো";
     unsubGame = onSnapshot(ref, (snap) => {
@@ -877,9 +1391,6 @@
     } catch (e) { alert("চাল হয়নি: " + e.code); }
   }
 
-  // =========================================================
-  // 🎲 লুডু: ২-৪ জন অনলাইন মাল্টিপ্লেয়ার (Firestore)
-  // =========================================================
   // ===== 🎲 লুডু কিং স্টাইল (২-৪ জন, অনলাইন) =====
   const COL=["#e53935","#43a047","#f9a825","#1e88e5"], LIGHT=["#ffd6d6","#d4f0d8","#fff3c4","#d6e6ff"], CNAME=["লাল","সবুজ","হলুদ","নীল"];
   const YARD=[[0,0],[0,9],[9,9],[9,0]], SAFE=new Set([0,8,13,21,26,34,39,47]), FIN=56;
@@ -921,6 +1432,7 @@
   function openLudo(id) {
     if(unsubList){unsubList();unsubList=null;}
     if(unsubGame) unsubGame();
+    stopCarrom();
     $("gtitle").textContent="🎲 লুডু";
     unsubGame=onSnapshot(doc(db,"games",id),sn=>{
       if(!sn.exists()){showList();return;}
@@ -1026,7 +1538,6 @@
       if(key!==lastAuto){lastAuto=key; setTimeout(()=>passLudoTurn(id),1500);}
     }
   }
-
 </script>
 </body>
 </html>
