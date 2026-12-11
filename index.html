@@ -7,11 +7,12 @@
 <style>
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; background: #f0f2f5; }
-  #app { display: flex; flex-direction: column; height: 100%; max-width: 600px; margin: 0 auto; background: #fff; }
+  #app { display: flex; flex-direction: column; height: 100%; max-width: 600px; margin: 0 auto; background: #fff; position: relative; }
   header { padding: 10px 14px; background: #1a73e8; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   header .title { font-weight: 600; font-size: 17px; }
   header .info { font-size: 12px; opacity: .95; }
-  #adminBtn { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 12px; padding: 6px 10px; font-size: 12px; }
+  .hbtn { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 12px; padding: 6px 10px; font-size: 13px; }
+  #hright { display: flex; gap: 6px; }
   #messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
   .msg { max-width: 82%; padding: 8px 12px; border-radius: 14px; background: #e9ecef; word-wrap: break-word; }
   .msg.me { align-self: flex-end; background: #d2e3fc; }
@@ -23,6 +24,21 @@
   #photoBtn { font-size: 22px; background: none; border: 0; padding: 4px 6px; }
   #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.9); align-items: center; justify-content: center; z-index: 10; }
   #lightbox img { max-width: 100%; max-height: 100%; }
+
+  /* গেম প্যানেল */
+  #gamePanel { display: none; position: absolute; inset: 0; background: #fff; z-index: 5; flex-direction: column; }
+  #gamePanel.open { display: flex; }
+  #gamePanel .gh { padding: 12px 14px; background: #34a853; color: #fff; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  #gamePanel .gh button { background: rgba(255,255,255,.25); color: #fff; border: 0; border-radius: 12px; padding: 6px 12px; font-size: 14px; }
+  #gbody { flex: 1; overflow-y: auto; padding: 14px; }
+  .bigbtn { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: #34a853; color: #fff; font-size: 17px; margin-bottom: 14px; }
+  .gitem { padding: 12px; border: 1px solid #ddd; border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .gitem small { color: #666; }
+  .gstatus { font-size: 18px; text-align: center; margin: 8px 0 14px; min-height: 28px; }
+  #board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 320px; margin: 0 auto 14px; }
+  .cell { aspect-ratio: 1; border: 2px solid #34a853; border-radius: 12px; background: #f6fff8; font-size: 48px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .cell.X { color: #1a73e8; } .cell.O { color: #ea4335; }
+  .center { text-align: center; }
 </style>
 </head>
 <body>
@@ -32,7 +48,10 @@
       <div class="title">City Chat</div>
       <div class="info"><span id="online">🟢 অনলাইন: ...</span><span id="members"></span></div>
     </div>
-    <button id="adminBtn">অ্যাডমিন লগইন</button>
+    <div id="hright">
+      <button class="hbtn" id="gameBtn">🎮 গেম</button>
+      <button class="hbtn" id="adminBtn">অ্যাডমিন লগইন</button>
+    </div>
   </header>
   <div id="messages"></div>
   <div id="bar">
@@ -41,6 +60,11 @@
     <input id="text" placeholder="মেসেজ লিখুন..." autocomplete="off">
     <button id="send">পাঠান</button>
   </div>
+
+  <div id="gamePanel">
+    <div class="gh"><span id="gtitle">🎮 গেম</span><button id="gclose">✕ বন্ধ</button></div>
+    <div id="gbody"></div>
+  </div>
 </div>
 <div id="lightbox"><img id="lightImg"></div>
 
@@ -48,21 +72,17 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getFirestore, collection, addDoc, setDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp }
+  import { getFirestore, collection, addDoc, setDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp, runTransaction }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // 👇 Firebase থেকে পাওয়া আপনার firebaseConfig এখানে বসান
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBUkkXSB7cJIicz1qWnkPVFEI4FmXFvaF8",
-  authDomain: "city-f97ca.firebaseapp.com",
-  projectId: "city-f97ca",
-  storageBucket: "city-f97ca.firebasestorage.app",
-  messagingSenderId: "832856302679",
-  appId: "1:832856302679:web:ec79d01aba1bf8c0eb6f12",
-  measurementId: "G-9CTP6PS18N"
-};
-  // 👇 অ্যাডমিনের Google ইমেইল (ছোট হাতের অক্ষরে)
+  const firebaseConfig = {
+    apiKey: "AIzaSyBUkkXSB7cJIicz1qWnkPVFEI4FmXFvaF8",
+    authDomain: "city-f97ca.firebaseapp.com",
+    projectId: "city-f97ca",
+    storageBucket: "city-f97ca.firebasestorage.app",
+    messagingSenderId: "832856302679",
+    appId: "1:832856302679:web:ec79d01aba1bf8c0eb6f12"
+  };
   const ADMIN_EMAIL = "city37215@gmail.com";
 
   const app = initializeApp(firebaseConfig);
@@ -137,7 +157,7 @@ const firebaseConfig = {
   $("send").onclick = () => send();
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
 
-  // ---- ছবি (ছোট করে Firestore-এই রাখা হয়, Storage লাগে না) ----
+  // ---- ছবি ----
   $("photoBtn").onclick = () => $("file").click();
   $("file").onchange = (e) => {
     const f = e.target.files[0];
@@ -159,7 +179,7 @@ const firebaseConfig = {
   };
   $("lightbox").onclick = () => { $("lightbox").style.display = "none"; };
 
-  // ---- অনলাইন (সবাই দেখতে পাবে) ----
+  // ---- অনলাইন ----
   async function beat() {
     if (!me || document.hidden) return;
     try { await setDoc(doc(db, "presence", me.uid), { name: myName, lastSeen: serverTimestamp() }); } catch (e) {}
@@ -184,12 +204,179 @@ const firebaseConfig = {
     setInterval(showOnline, 15000);
   }
 
-  // ---- মেম্বার সংখ্যা (শুধু অ্যাডমিন) ----
+  // ---- মেম্বার (শুধু অ্যাডমিন) ----
   function watchMembers() {
     if (unsubMembers) return;
     unsubMembers = onSnapshot(collection(db, "members"), (snap) => {
       $("members").textContent = " · 👥 মেম্বার: " + snap.size;
     });
+  }
+
+  // =========================================================
+  // 🎮 গেম: টিক-ট্যাক-টো (২ জন, রিয়েলটাইম)
+  // =========================================================
+  const panel = $("gamePanel"), gbody = $("gbody");
+  let unsubList = null, unsubGame = null;
+  const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+  $("gameBtn").onclick = () => { panel.classList.add("open"); showList(); };
+  $("gclose").onclick = () => {
+    if (unsubList) { unsubList(); unsubList = null; }
+    if (unsubGame) { unsubGame(); unsubGame = null; }
+    panel.classList.remove("open");
+  };
+
+  function winnerOf(b) {
+    for (const [a, c, d] of LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+    return b.every((x) => x) ? "draw" : "";
+  }
+
+  function showList() {
+    if (unsubGame) { unsubGame(); unsubGame = null; }
+    $("gtitle").textContent = "🎮 গেম";
+    gbody.innerHTML = "";
+    const nb = document.createElement("button");
+    nb.className = "bigbtn";
+    nb.textContent = "➕ নতুন টিক-ট্যাক-টো (⭕❌)";
+    nb.onclick = newGame;
+    const list = document.createElement("div");
+    gbody.append(nb, list);
+
+    if (unsubList) unsubList();
+    const q = query(collection(db, "games"), orderBy("createdAt", "desc"), limit(10));
+    unsubList = onSnapshot(q, (snap) => {
+      list.innerHTML = "";
+      if (snap.empty) { list.textContent = "এখনো কোনো গেম নেই। নতুন গেম শুরু করুন!"; return; }
+      snap.forEach((d) => {
+        const g = d.data({ serverTimestamps: "estimate" });
+        const item = document.createElement("div");
+        item.className = "gitem";
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.textContent = "❌ " + g.X.name + "  vs  ⭕ " + (g.O ? g.O.name : "...");
+        const st = document.createElement("small");
+        st.textContent = g.status === "waiting" ? "বন্ধুর অপেক্ষায়" : g.status === "playing" ? "খেলা চলছে" : "শেষ";
+        left.append(title, st);
+        const b = document.createElement("button");
+        b.className = "hbtn";
+        b.style.background = "#34a853";
+        b.textContent = g.status === "waiting" && g.X.uid !== me.uid ? "Join" : "দেখুন";
+        b.onclick = () => openGame(d.id);
+        item.append(left, b);
+        list.appendChild(item);
+      });
+    });
+  }
+
+  async function newGame() {
+    const ref = await addDoc(collection(db, "games"), {
+      type: "ttt", board: Array(9).fill(""), status: "waiting",
+      X: { uid: me.uid, name: myName }, O: null, turn: "X", winner: "",
+      createdAt: serverTimestamp()
+    });
+    openGame(ref.id);
+  }
+
+  function openGame(id) {
+    if (unsubList) { unsubList(); unsubList = null; }
+    if (unsubGame) unsubGame();
+    const ref = doc(db, "games", id);
+    $("gtitle").textContent = "❌⭕ টিক-ট্যাক-টো";
+    unsubGame = onSnapshot(ref, (snap) => {
+      if (!snap.exists()) { showList(); return; }
+      renderGame(id, snap.data());
+    });
+  }
+
+  function renderGame(id, g) {
+    const myMark = g.X.uid === me.uid ? "X" : (g.O && g.O.uid === me.uid ? "O" : "");
+    gbody.innerHTML = "";
+
+    const status = document.createElement("div");
+    status.className = "gstatus";
+    if (g.status === "waiting") {
+      status.textContent = myMark ? "⏳ বন্ধুর Join করার অপেক্ষা..." : "এই গেমে যোগ দিন!";
+    } else if (g.status === "done") {
+      status.textContent = g.winner === "draw" ? "🤝 ড্র!" :
+        "🏆 জিতেছে: " + (g.winner === "X" ? g.X.name : g.O.name);
+    } else {
+      const turnName = g.turn === "X" ? g.X.name : g.O.name;
+      status.textContent = myMark === g.turn ? "👉 আপনার চাল!" : "⏳ " + turnName + " এর চাল";
+    }
+    gbody.appendChild(status);
+
+    const boardEl = document.createElement("div");
+    boardEl.id = "board";
+    g.board.forEach((v, i) => {
+      const c = document.createElement("button");
+      c.className = "cell " + v;
+      c.textContent = v === "X" ? "❌" : v === "O" ? "⭕" : "";
+      c.onclick = () => move(id, i);
+      boardEl.appendChild(c);
+    });
+    gbody.appendChild(boardEl);
+
+    const info = document.createElement("div");
+    info.className = "center";
+    info.style.marginBottom = "12px";
+    info.textContent = "❌ " + g.X.name + "   |   ⭕ " + (g.O ? g.O.name : "অপেক্ষায়");
+    gbody.appendChild(info);
+
+    if (g.status === "waiting" && !myMark) {
+      const j = document.createElement("button");
+      j.className = "bigbtn";
+      j.textContent = "✅ Join করুন (⭕ হিসেবে)";
+      j.onclick = () => joinGame(id);
+      gbody.appendChild(j);
+    }
+    if (g.status === "done") {
+      const again = document.createElement("button");
+      again.className = "bigbtn";
+      again.textContent = "🔄 নতুন গেম";
+      again.onclick = newGame;
+      gbody.appendChild(again);
+    }
+    const back = document.createElement("button");
+    back.className = "bigbtn";
+    back.style.background = "#5f6368";
+    back.textContent = "⬅️ গেমের তালিকা";
+    back.onclick = showList;
+    gbody.appendChild(back);
+  }
+
+  async function joinGame(id) {
+    const ref = doc(db, "games", id);
+    try {
+      await runTransaction(db, async (tx) => {
+        const s = await tx.get(ref);
+        const g = s.data();
+        if (g.status !== "waiting" || g.O) return;
+        if (g.X.uid === me.uid) return;
+        tx.update(ref, { O: { uid: me.uid, name: myName }, status: "playing" });
+      });
+    } catch (e) { alert("Join হয়নি: " + e.code); }
+  }
+
+  async function move(id, i) {
+    const ref = doc(db, "games", id);
+    try {
+      await runTransaction(db, async (tx) => {
+        const s = await tx.get(ref);
+        const g = s.data();
+        if (g.status !== "playing") return;
+        const mark = g.X.uid === me.uid ? "X" : (g.O && g.O.uid === me.uid ? "O" : "");
+        if (!mark || g.turn !== mark || g.board[i]) return;
+        const b = g.board.slice();
+        b[i] = mark;
+        const w = winnerOf(b);
+        tx.update(ref, {
+          board: b,
+          turn: mark === "X" ? "O" : "X",
+          status: w ? "done" : "playing",
+          winner: w
+        });
+      });
+    } catch (e) { alert("চাল হয়নি: " + e.code); }
   }
 </script>
 </body>
