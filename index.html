@@ -196,6 +196,41 @@
   .ldice{font-size:56px;text-align:center;line-height:1.1}
   .lbtn{border:0;border-radius:12px;padding:12px 16px;background:#1a73e8;color:#fff;font-size:16px;font-weight:600;margin:4px}
   .lbtn.gray{background:#5f6368}
+  /* Messenger look */
+  #dmPanel{background:#fff}
+  #dmListView,#dmChatView{flex:1;display:flex;flex-direction:column;min-height:0}
+  .mHead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+  .mLogo{font-size:28px;font-weight:800;color:#0084ff;letter-spacing:-1px}
+  .mIcon{border:0;background:#e4e6eb;border-radius:50%;width:38px;height:38px;font-size:17px;margin-left:8px}
+  .mSearch{margin:0 14px 8px;padding:11px 14px;border:0;border-radius:22px;background:#f0f2f5;font-size:16px;outline:none}
+  .mActiveRow{display:flex;gap:14px;overflow-x:auto;padding:6px 14px 10px}
+  .mActive{display:flex;flex-direction:column;align-items:center;width:64px;flex:none;font-size:12px;cursor:pointer}
+  .mAName{margin-top:4px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mAv{position:relative;flex:none}
+  .mAv .avatar{width:52px;height:52px;font-size:22px}
+  .mDot{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:50%;background:#31a24c;border:2px solid #fff}
+  #dmList,#dmPicker{overflow-y:auto}
+  #dmList{flex:1}
+  .mRow{display:flex;align-items:center;gap:12px;padding:9px 14px;cursor:pointer}
+  .mRow:active{background:#f0f2f5}
+  .mMid{flex:1;min-width:0}
+  .mName{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mLast{font-size:14px;color:#65676b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mName.b,.mLast.b{font-weight:700;color:#050505}
+  .mRight{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;color:#65676b}
+  .mUnread{width:12px;height:12px;border-radius:50%;background:#0084ff;display:block}
+  .mChatHead{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #e4e6eb}
+  .mChatHead .mBack{border:0;background:none;font-size:24px;color:#0084ff}
+  .mChatHead .mAv .avatar{width:40px;height:40px;font-size:17px}
+  .mChatHead small{display:block;color:#65676b;font-size:12px}
+  .mLine{display:flex;align-items:flex-end;gap:6px}
+  .mLine.me{justify-content:flex-end}
+  .mLine .avatar{width:28px;height:28px;font-size:12px}
+  #dmMessages .msg{max-width:75%}
+  .mTime{font-size:10px;opacity:.7;margin-top:2px}
+  #dmBar{align-items:center}
+  #dmText{background:#f0f2f5;border:0;font-size:16px;outline:none}
+  #dmSend{background:#0084ff;border-radius:20px;padding:10px 14px}
 </style>
 </head>
 <body>
@@ -206,7 +241,7 @@
       <div class="info"><span id="online">🟢 অনলাইন: ...</span><span id="members"></span></div>
     </div>
     <div id="hright">
-      <button class="hbtn" id="dmBtn">🔒 ইনবক্স</button>
+      <button class="hbtn" id="dmBtn">💬 মেসেজ</button>
       <button class="hbtn" id="gameBtn">🎮 গেম</button>
       <button class="hbtn" id="adminBtn">অ্যাডমিন লগইন</button>
     </div>
@@ -242,19 +277,20 @@
     <div id="gbody"></div>
   </div>
   <div id="dmPanel">
-    <div class="dmhead"><b>🔒 ব্যক্তিগত ইনবক্স</b><button id="dmClose">✕ বন্ধ</button></div>
-    <div id="dmSetup">
-      <div class="dmhint">বন্ধুর User ID বসাও। নিজের ID কপি করে বন্ধুকেও দিতে পারো।</div>
-      <input id="myIdField" readonly placeholder="তোমার User ID">
-      <button id="copyMyId" type="button">আমার ID কপি</button>
-      <input id="friendId" placeholder="বন্ধুর User ID">
-      <button id="dmOpen" type="button">চ্যাট খুলুন</button>
-      <div id="dmStatus" class="dmhint"></div>
+    <div id="dmListView">
+      <div class="mHead"><span class="mLogo">messenger</span><span><button id="dmNew" class="mIcon" type="button">✏️</button><button id="dmClose" class="mIcon" type="button">✕</button></span></div>
+      <input id="dmSearch" class="mSearch" placeholder="🔍 সার্চ করুন" autocomplete="off">
+      <div id="dmPicker" style="display:none"></div>
+      <div id="dmActive" class="mActiveRow"></div>
+      <div id="dmList"></div>
     </div>
-    <div id="dmMessages"></div>
-    <div id="dmBar">
-      <input id="dmText" placeholder="ব্যক্তিগত মেসেজ লিখুন..." autocomplete="off">
-      <button id="dmSend" type="button">পাঠান</button>
+    <div id="dmChatView" style="display:none">
+      <div id="dmChatHead" class="mChatHead"></div>
+      <div id="dmMessages"></div>
+      <div id="dmBar">
+        <input id="dmText" placeholder="মেসেজ লিখুন..." autocomplete="off">
+        <button id="dmSend" type="button">পাঠান</button>
+      </div>
     </div>
   </div>
 </div>
@@ -307,7 +343,7 @@
     $("myAvatar").textContent = (myName || "?").trim().charAt(0).toUpperCase();
     setPhoto($("myAvatar"), user.uid);
     await setDoc(doc(db, "members", user.uid), { name: myName }, { merge: true });
-    if (!started) { started = true; startChat(); watchFeed(); watchFriends(); }
+    if (!started) { started = true; startChat(); watchFeed(); watchFriends(); startDmList(); }
     if (isAdmin) watchMembers();
     beat();
   });
@@ -517,6 +553,7 @@
   document.addEventListener("visibilitychange", beat);
 
   let presenceDocs = [];
+  const lastSeenMap = new Map();
   function showOnline() {
     const now = Date.now();
     const n = presenceDocs.filter((p) => p > now - 660000).length;
@@ -526,9 +563,12 @@
     onSnapshot(collection(db, "presence"), (snap) => {
       presenceDocs = snap.docs.map((d) => {
         const t = d.data({ serverTimestamps: "estimate" }).lastSeen;
-        return t ? t.toMillis() : 0;
+        const ms = t ? t.toMillis() : 0;
+        lastSeenMap.set(d.id, ms);
+        return ms;
       });
       showOnline();
+      if ($("dmPanel").classList.contains("open")) renderDmList();
     });
     setInterval(showOnline, 60000);
   }
@@ -576,7 +616,7 @@
     }
     title("আমার বন্ধু (" + friends.size + ")");
     if (!friends.size) { const e = document.createElement("div"); e.className = "dmhint"; e.style.padding = "0 12px"; e.textContent = "এখনো কোনো বন্ধু নেই।"; pane.appendChild(e); }
-    friends.forEach((name, uid) => pane.appendChild(frow(uid, name || "সদস্য", [["💬 মেসেজ", () => { $("dmBtn").click(); $("friendId").value = uid; $("dmOpen").click(); }]])));
+    friends.forEach((name, uid) => pane.appendChild(frow(uid, name || "সদস্য", [["💬 মেসেজ", () => openDm(uid, name)]])));
     title("যাদের চিনতে পারেন");
     people.filter(p => p.uid !== me.uid && !friends.has(p.uid) && !gotFrom.has(p.uid)).forEach(p => {
       const rid = sent.get(p.uid);
@@ -700,82 +740,122 @@
     });
   }
 
-  // ---- ব্যক্তিগত ইনবক্স: বন্ধুদের User ID দিয়ে ১-টু-১ চ্যাট ----
+  // ---- 💬 মেসেঞ্জার স্টাইল ইনবক্স ----
   const dmPanel = $("dmPanel");
-  let dmUnsub = null, activeDmId = null, activeFriendUid = null;
-  $("dmBtn").onclick = () => {
+  let dmUnsub = null, dmListUnsub = null, activeDmId = null, activeFriendUid = null, activeFriendName = "", dmChats = [];
+  const isOnline = u => (lastSeenMap.get(u) || 0) > Date.now() - 660000;
+  function fmtTime(ms) {
+    const d = new Date(ms), n = new Date();
+    return d.toDateString() === n.toDateString() ? d.toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("bn-BD", { day: "numeric", month: "short" });
+  }
+  function mkAvatar(name, uid) {
+    const a = mk("div", "avatar", (name || "?").trim().charAt(0).toUpperCase());
+    a.style.background = colorFor(name || ""); setPhoto(a, uid); return a;
+  }
+  function avWrap(name, uid, dot) {
+    const w = mk("div", "mAv"); w.appendChild(mkAvatar(name, uid));
+    if (dot && isOnline(uid)) w.appendChild(mk("span", "mDot"));
+    return w;
+  }
+  function myFriends() {
+    const m = new Map();
+    [...reqIn, ...reqOut].filter(r => r.status === "accepted").forEach(r => {
+      if (r.from === me.uid) m.set(r.to, r.toName || "বন্ধু"); else m.set(r.from, r.fromName || "বন্ধু");
+    });
+    return m;
+  }
+  function renderDmList() {
     if (!me) return;
-    $("myIdField").value = me.uid;
-    $("dmStatus").textContent = "তোমার User ID বন্ধুকে দাও, আর বন্ধুর ID এখানে বসাও।";
-    dmPanel.classList.add("open");
-  };
-  $("dmClose").onclick = () => {
-    dmPanel.classList.remove("open");
+    const q = ($("dmSearch").value || "").trim().toLowerCase();
+    const act = $("dmActive"); act.innerHTML = "";
+    people.filter(p => p.uid !== me.uid && isOnline(p.uid)).forEach(p => {
+      const b = mk("div", "mActive"); b.append(avWrap(p.name, p.uid, true), mk("div", "mAName", p.name));
+      b.onclick = () => openDm(p.uid, p.name); act.appendChild(b);
+    });
+    act.style.display = act.children.length ? "flex" : "none";
+    const L = $("dmList"); L.innerHTML = "";
+    const rows = dmChats.filter(c => !q || c.fname.toLowerCase().includes(q));
+    if (!rows.length) L.appendChild(mk("div", "dmhint", "কোনো চ্যাট নেই। ওপরের ✏️ চেপে বন্ধু বেছে নাও।")).style.padding = "14px";
+    rows.forEach(c => {
+      const r = mk("div", "mRow"), mid = mk("div", "mMid"), right = mk("div", "mRight");
+      mid.append(mk("div", "mName" + (c.unread ? " b" : ""), c.fname), mk("div", "mLast" + (c.unread ? " b" : ""), (c.last.uid === me.uid ? "You: " : "") + (c.last.text || "")));
+      right.append(mk("div", "", c.at ? fmtTime(c.at) : ""), c.unread ? mk("span", "mUnread") : mk("span"));
+      r.append(avWrap(c.fname, c.fuid, true), mid, right); r.onclick = () => openDm(c.fuid, c.fname); L.appendChild(r);
+    });
+  }
+  function startDmList() {
+    if (dmListUnsub) return;
+    dmListUnsub = onSnapshot(query(collection(db, "privateChats"), where("members", "array-contains", me.uid)), sn => {
+      dmChats = sn.docs.map(d => {
+        const g = d.data({ serverTimestamps: "estimate" }), fuid = (g.members || []).find(m => m !== me.uid) || "";
+        const at = g.lastAt?.toMillis ? g.lastAt.toMillis() : 0, seen = g.seen?.[me.uid]?.toMillis ? g.seen[me.uid].toMillis() : 0;
+        return { id: d.id, fuid, fname: g.names?.[fuid] || "বন্ধু", last: g.last || null, at, unread: !!g.last && g.last.uid !== me.uid && at > seen };
+      }).filter(c => c.last).sort((x, y) => y.at - x.at);
+      const n = dmChats.filter(c => c.unread).length;
+      $("dmBtn").textContent = "💬 মেসেজ" + (n ? " (" + n + ")" : "");
+      renderDmList();
+    }, e => {});
+  }
+  function showDmList() {
     if (dmUnsub) { dmUnsub(); dmUnsub = null; }
     activeDmId = null; activeFriendUid = null;
+    $("dmChatView").style.display = "none"; $("dmListView").style.display = "flex";
+    renderDmList();
+  }
+  $("dmBtn").onclick = () => { if (!me) return; dmPanel.classList.add("open"); showDmList(); };
+  $("dmClose").onclick = () => { dmPanel.classList.remove("open"); $("dmPicker").style.display = "none"; showDmList(); };
+  $("dmSearch").oninput = renderDmList;
+  $("dmNew").onclick = () => {
+    const pk2 = $("dmPicker");
+    if (pk2.style.display !== "none") { pk2.style.display = "none"; return; }
+    pk2.innerHTML = ""; pk2.style.display = "block"; pk2.style.maxHeight = "40%";
+    const fr = myFriends();
+    if (!fr.size) pk2.appendChild(mk("div", "dmhint", "আগে বন্ধু ট্যাব থেকে বন্ধু যোগ করো।")).style.padding = "10px 14px";
+    fr.forEach((name, uid) => { const r = mk("div", "mRow"); r.append(avWrap(name, uid, true), mk("div", "mName", name)); r.onclick = () => { pk2.style.display = "none"; openDm(uid, name); }; pk2.appendChild(r); });
+  };
+  function markSeen() {
+    if (!activeDmId) return;
+    setDoc(doc(db, "privateChats", activeDmId), { members: [me.uid, activeFriendUid].sort(), seen: { [me.uid]: serverTimestamp() } }, { merge: true }).catch(() => {});
+  }
+  function openDm(fuid, fname) {
+    if (!me || fuid === me.uid) return;
+    dmPanel.classList.add("open");
+    activeFriendUid = fuid; activeFriendName = fname || "বন্ধু"; activeDmId = [me.uid, fuid].sort().join("_");
+    $("dmListView").style.display = "none"; $("dmChatView").style.display = "flex";
+    const h = $("dmChatHead"); h.innerHTML = "";
+    const back = mk("button", "mBack", "←"); back.onclick = showDmList;
+    const nm = mk("div", ""); nm.append(mk("b", "", activeFriendName), mk("small", "", isOnline(fuid) ? "🟢 অ্যাকটিভ" : "অফলাইন"));
+    h.append(back, avWrap(activeFriendName, fuid, true), nm);
     $("dmMessages").innerHTML = "";
-  };
-  $("copyMyId").onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(me.uid);
-      $("dmStatus").textContent = "তোমার User ID কপি হয়েছে।";
-    } catch (e) {
-      $("myIdField").select();
-      $("dmStatus").textContent = "ID সিলেক্ট হয়েছে—Copy চাপো।";
-    }
-  };
-  function dmId(a,b) { return [a,b].sort().join("_"); }
-  $("dmOpen").onclick = async () => {
-    const friend = $("friendId").value.trim();
-    if (!friend) { $("dmStatus").textContent = "বন্ধুর User ID লিখো।"; return; }
-    if (friend === me.uid) { $("dmStatus").textContent = "নিজের সঙ্গে ব্যক্তিগত চ্যাট করা যাবে না।"; return; }
-    try {
-      const friendDoc = await getDoc(doc(db, "members", friend));
-      if (!friendDoc.exists()) { $("dmStatus").textContent = "এই ID পাওয়া যায়নি। বন্ধুকে আগে ওয়েবসাইটে ঢুকতে হবে।"; return; }
-      activeFriendUid = friend;
-      activeDmId = dmId(me.uid, friend);
-      $("dmStatus").textContent = "চ্যাট: " + (friendDoc.data().name || "বন্ধু");
-      $("dmMessages").innerHTML = "";
-      if (dmUnsub) dmUnsub();
-      const dmQuery = query(collection(db, "privateChats", activeDmId, "messages"), orderBy("createdAt"), limit(200));
-      dmUnsub = onSnapshot(dmQuery, snap => {
-        const area = $("dmMessages");
-        area.innerHTML = "";
-        snap.forEach(d => {
-          const m = d.data();
-          const div = document.createElement("div");
-          div.className = "msg" + (m.uid === me.uid ? " me" : "");
-          const name = document.createElement("div");
-          name.className = "name";
-          name.textContent = m.name || "সদস্য";
-          const body = document.createElement("div");
-          body.textContent = m.text || "";
-          div.append(name, body);
-          area.appendChild(div);
-        });
-        area.scrollTop = area.scrollHeight;
-      }, err => $("dmStatus").textContent = "চ্যাট পড়া যাচ্ছে না: " + err.code);
-    } catch (e) {
-      $("dmStatus").textContent = "সমস্যা হয়েছে: " + e.message;
-    }
-  };
+    if (dmUnsub) dmUnsub();
+    const myId = activeDmId;
+    dmUnsub = onSnapshot(query(collection(db, "privateChats", myId, "messages"), orderBy("createdAt"), limit(200)), snap => {
+      if (myId !== activeDmId) return;
+      const area = $("dmMessages"); area.innerHTML = ""; let lastFromOther = false;
+      snap.forEach(d => {
+        const m = d.data({ serverTimestamps: "estimate" }), mine = m.uid === me.uid; lastFromOther = !mine;
+        const line = mk("div", "mLine" + (mine ? " me" : "")), div = mk("div", "msg" + (mine ? " me" : ""));
+        div.appendChild(mk("div", "", m.text || ""));
+        if (m.createdAt?.toMillis) div.appendChild(mk("div", "mTime", fmtTime(m.createdAt.toMillis())));
+        if (!mine) line.appendChild(mkAvatar(activeFriendName, fuid));
+        line.appendChild(div); area.appendChild(line);
+      });
+      area.scrollTop = area.scrollHeight;
+      if (lastFromOther) markSeen();
+    }, err => { $("dmMessages").textContent = "চ্যাট পড়া যাচ্ছে না: " + err.code; });
+  }
   async function sendDm() {
     const text = $("dmText").value.trim();
-    if (!text || !activeDmId || !activeFriendUid) {
-      $("dmStatus").textContent = "আগে বন্ধুর ID দিয়ে চ্যাট খুলে নাও।";
-      return;
-    }
+    if (!text || !activeDmId || !activeFriendUid) return;
     try {
       await setDoc(doc(db, "privateChats", activeDmId), {
-        members: [me.uid, activeFriendUid].sort()
+        members: [me.uid, activeFriendUid].sort(),
+        names: { [me.uid]: myName, [activeFriendUid]: activeFriendName },
+        last: { text: text.slice(0, 80), uid: me.uid }, lastAt: serverTimestamp(), seen: { [me.uid]: serverTimestamp() }
       }, { merge: true });
-      await addDoc(collection(db, "privateChats", activeDmId, "messages"), {
-        uid: me.uid, name: myName, text, createdAt: serverTimestamp()
-      });
+      await addDoc(collection(db, "privateChats", activeDmId, "messages"), { uid: me.uid, name: myName, text, createdAt: serverTimestamp() });
       $("dmText").value = "";
-    } catch (e) {
-      $("dmStatus").textContent = "মেসেজ যায়নি: " + e.code + " — Firestore Rules সেট করতে হবে।";
-    }
+    } catch (e) { alert("মেসেজ যায়নি: " + e.code); }
   }
   $("dmSend").onclick = sendDm;
   $("dmText").addEventListener("keydown", e => { if (e.key === "Enter") sendDm(); });
