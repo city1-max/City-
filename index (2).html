@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Chat</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; font-family: system-ui, sans-serif; background: #f0f2f5; }
+  #app { display: flex; flex-direction: column; height: 100%; max-width: 600px; margin: 0 auto; background: #fff; }
+  header { padding: 10px 14px; background: #1a73e8; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header .title { font-weight: 600; font-size: 17px; }
+  header .info { font-size: 12px; opacity: .95; }
+  #adminBtn { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 12px; padding: 6px 10px; font-size: 12px; }
+  #messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 82%; padding: 8px 12px; border-radius: 14px; background: #e9ecef; word-wrap: break-word; }
+  .msg.me { align-self: flex-end; background: #d2e3fc; }
+  .name { font-size: 11px; color: #555; margin-bottom: 2px; }
+  .msg img { max-width: 100%; border-radius: 10px; display: block; margin-top: 4px; }
+  #bar { display: flex; gap: 6px; padding: 10px; border-top: 1px solid #ddd; align-items: center; }
+  #text { flex: 1; min-width: 0; padding: 10px 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 20px; outline: none; }
+  #send { padding: 10px 14px; border: 0; border-radius: 20px; background: #1a73e8; color: #fff; font-size: 16px; }
+  #photoBtn { font-size: 22px; background: none; border: 0; padding: 4px 6px; }
+  #lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.9); align-items: center; justify-content: center; z-index: 10; }
+  #lightbox img { max-width: 100%; max-height: 100%; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <div class="title">City Chat</div>
+      <div class="info"><span id="online">🟢 অনলাইন: ...</span><span id="members"></span></div>
+    </div>
+    <button id="adminBtn">অ্যাডমিন লগইন</button>
+  </header>
+  <div id="messages"></div>
+  <div id="bar">
+    <button id="photoBtn" title="ছবি">📷</button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <input id="text" placeholder="মেসেজ লিখুন..." autocomplete="off">
+    <button id="send">পাঠান</button>
+  </div>
+</div>
+<div id="lightbox"><img id="lightImg"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, addDoc, setDoc, doc, query, orderBy, limit, onSnapshot, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // 👇 Firebase থেকে পাওয়া আপনার firebaseConfig এখানে বসান
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "city-f97ca.firebaseapp.com",
+    projectId: "city-f97ca",
+    storageBucket: "city-f97ca.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+  // 👇 অ্যাডমিনের Google ইমেইল (ছোট হাতের অক্ষরে)
+  const ADMIN_EMAIL = "your-admin-email@gmail.com";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const $ = (id) => document.getElementById(id);
+  const box = $("messages"), input = $("text");
+  let me = null, isAdmin = false, myName = localStorage.getItem("chatName");
+  let started = false, unsubMembers = null;
+
+  function askName() {
+    if (!myName) {
+      myName = (prompt("আপনার নাম কী?") || "অজানা").trim().slice(0, 30);
+      localStorage.setItem("chatName", myName);
+    }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { await signInAnonymously(auth); return; }
+    me = user;
+    isAdmin = !!user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    if (isAdmin) { myName = (user.displayName || "অ্যাডমিন").slice(0, 30); $("adminBtn").style.display = "none"; }
+    else askName();
+    await setDoc(doc(db, "members", user.uid), { name: myName }, { merge: true });
+    if (!started) { started = true; startChat(); }
+    if (isAdmin) watchMembers();
+    beat();
+  });
+
+  $("adminBtn").onclick = async () => {
+    try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+    catch (e) { alert("লগইন হয়নি: " + e.code); }
+  };
+
+  // ---- মেসেজ ----
+  function startChat() {
+    const q = query(collection(db, "messages"), orderBy("createdAt"), limit(200));
+    onSnapshot(q, (snap) => {
+      box.innerHTML = "";
+      snap.forEach((d) => {
+        const m = d.data({ serverTimestamps: "estimate" });
+        const div = document.createElement("div");
+        div.className = "msg" + (m.uid === me.uid ? " me" : "");
+        const n = document.createElement("div");
+        n.className = "name";
+        n.textContent = m.name;
+        div.appendChild(n);
+        if (m.text) { const t = document.createElement("div"); t.textContent = m.text; div.appendChild(t); }
+        if (m.image && m.image.startsWith("data:image/")) {
+          const img = document.createElement("img");
+          img.src = m.image;
+          img.onclick = () => { $("lightImg").src = m.image; $("lightbox").style.display = "flex"; };
+          div.appendChild(img);
+        }
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    });
+    watchPresence();
+  }
+
+  async function send(image) {
+    const text = input.value.trim();
+    if (!text && !image) return;
+    input.value = "";
+    const data = { uid: me.uid, name: myName, text, createdAt: serverTimestamp() };
+    if (image) data.image = image;
+    try { await addDoc(collection(db, "messages"), data); }
+    catch (e) { alert("মেসেজ যায়নি: " + e.code); }
+  }
+  $("send").onclick = () => send();
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+
+  // ---- ছবি (ছোট করে Firestore-এই রাখা হয়, Storage লাগে না) ----
+  $("photoBtn").onclick = () => $("file").click();
+  $("file").onchange = (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 800, s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        send(c.toDataURL("image/jpeg", 0.6));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
+  $("lightbox").onclick = () => { $("lightbox").style.display = "none"; };
+
+  // ---- অনলাইন (সবাই দেখতে পাবে) ----
+  async function beat() {
+    if (!me || document.hidden) return;
+    try { await setDoc(doc(db, "presence", me.uid), { name: myName, lastSeen: serverTimestamp() }); } catch (e) {}
+  }
+  setInterval(beat, 25000);
+  document.addEventListener("visibilitychange", beat);
+
+  let presenceDocs = [];
+  function showOnline() {
+    const now = Date.now();
+    const n = presenceDocs.filter((p) => p > now - 70000).length;
+    $("online").textContent = "🟢 অনলাইন: " + n;
+  }
+  function watchPresence() {
+    onSnapshot(collection(db, "presence"), (snap) => {
+      presenceDocs = snap.docs.map((d) => {
+        const t = d.data({ serverTimestamps: "estimate" }).lastSeen;
+        return t ? t.toMillis() : 0;
+      });
+      showOnline();
+    });
+    setInterval(showOnline, 15000);
+  }
+
+  // ---- মেম্বার সংখ্যা (শুধু অ্যাডমিন) ----
+  function watchMembers() {
+    if (unsubMembers) return;
+    unsubMembers = onSnapshot(collection(db, "members"), (snap) => {
+      $("members").textContent = " · 👥 মেম্বার: " + snap.size;
+    });
+  }
+</script>
+</body>
+</html>
