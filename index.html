@@ -335,6 +335,40 @@
   .ntfMid{flex:1;min-width:0}
   .ntfTx{font-size:15px;overflow-wrap:anywhere}
   .ntfTime{font-size:13px;color:#65676b;margin-top:2px}
+
+  /* হোম: Facebook-স্টাইল আইকন বার, পোস্ট বক্স, স্টোরি */
+  [hidden]{display:none!important}
+  header{padding:8px 12px;position:relative}
+  #hright{display:flex;gap:8px}
+  .rbtn{width:40px;height:40px;border-radius:50%;border:0;background:#e4e6eb;color:#050505;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .rbtn svg{width:22px;height:22px}
+  #menuPop{position:absolute;right:10px;top:54px;z-index:6;background:#fff;border-radius:12px;box-shadow:0 2px 14px #0004;padding:6px;min-width:190px}
+  #menuPop .hbtn{display:block;width:100%;text-align:left;background:#fff;border-radius:8px;padding:12px;font-size:15px;margin:0}
+  #menuPop .hbtn:active{background:#f0f2f5}
+  #searchBox{background:#fff;border-bottom:1px solid #ced0d4;padding:8px 12px;max-height:50%;overflow-y:auto}
+  #searchBox input{width:100%;padding:11px 14px;border:0;border-radius:22px;background:#f0f2f5;font-size:16px;outline:none}
+  #socialNav button{position:relative;display:flex;align-items:center;justify-content:center;padding:10px 0;color:#65676b}
+  #socialNav button svg{width:27px;height:27px}
+  #socialNav button.active{color:#1877f2}
+  #socialNav button.active svg.fillable{fill:currentColor}
+  #socialNav .badge{position:absolute;top:3px;left:calc(50% + 6px);margin:0;font-size:11px;padding:1px 5px;min-width:18px;text-align:center}
+  .composer .cRow{align-items:center}
+  .composer .mAv .avatar{width:44px;height:44px;font-size:18px}
+  .composer textarea{min-height:44px;height:44px;resize:none;overflow:hidden}
+  .composer.open textarea{height:90px;border-radius:14px;overflow:auto}
+  .cPhotoBtn2{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:#050505;cursor:pointer;padding:0 2px;margin:0}
+  .cPhotoBtn2 svg{width:30px;height:30px}
+  .composer .cBar{display:none;justify-content:flex-end}
+  .composer.open .cBar{display:flex}
+  .storyRow{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff;margin-bottom:8px}
+  .stCard{flex:none;width:108px;height:184px;border-radius:12px;position:relative;overflow:hidden;cursor:pointer;border:1px solid #e4e6eb;background:#f0f2f5 center/cover no-repeat}
+  .stCreate{background:#fff}
+  .stPic{height:72%;background:#e4e6eb center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:#fff}
+  .stPlus{position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:#1877f2;color:#fff;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
+  .stLbl{position:absolute;left:0;right:0;bottom:0;height:28%;display:flex;align-items:flex-end;justify-content:center;padding:0 4px 8px;font-size:13px;font-weight:600;text-align:center}
+  .stBg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#0009)}
+  .stNum{position:absolute;top:8px;left:8px;z-index:1;background:#1877f2;color:#fff;border-radius:7px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .stName{position:absolute;left:8px;right:8px;bottom:8px;z-index:1;color:#fff;font-weight:600;font-size:14px;text-shadow:0 1px 3px #000;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -345,34 +379,40 @@
       <div class="info"><span id="online">🟢 অনলাইন: ...</span><span id="members"></span></div>
     </div>
     <div id="hright">
-      <button class="hbtn" id="dmBtn">💬 মেসেজ</button>
-      <button class="hbtn" id="gameBtn">🎮 গেম</button>
-      <button class="hbtn" id="adminBtn">অ্যাডমিন লগইন</button>
+      <button class="rbtn" id="createBtn" type="button" title="নতুন পোস্ট"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="rbtn" id="searchBtn" type="button" title="সার্চ"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+      <button class="rbtn" id="menuBtn" type="button" title="মেনু"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+    <div id="menuPop" hidden>
+      <button class="hbtn" id="dmBtn" type="button">💬 মেসেজ</button>
+      <button class="hbtn" id="groupBtn" type="button">👪 গ্রুপ চ্যাট</button>
+      <button class="hbtn" id="gameBtn" type="button">🎮 গেম</button>
+      <button class="hbtn" id="adminBtn" type="button">🔑 অ্যাডমিন লগইন</button>
     </div>
   </header>
+  <div id="searchBox" hidden><input id="searchIn" placeholder="সদস্য খুঁজুন" autocomplete="off"><div id="searchRes"></div></div>
   <div id="socialNav">
-    <button id="feedTab" class="active" type="button">🏠 ফিড</button>
-    <button id="friendsTab" type="button">👥 বন্ধু<span id="reqBadge" class="badge" hidden></span></button>
-    <button id="chatTab" type="button">💬 চ্যাট</button>
-    <button id="notifTab" type="button">🔔 নোটিশ<span id="notifBadge" class="badge" hidden></span></button>
-    <button id="profileTab" type="button">👤 প্রোফাইল</button>
+    <button id="feedTab" class="active" type="button" title="হোম"><svg class="fillable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+    <button id="friendsTab" type="button" title="বন্ধু"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.8 4.5 4.5"/></svg><span id="reqBadge" class="badge" hidden></span></button>
+    <button id="msgTab" type="button" title="মেসেজ"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.4-5A8.4 8.4 0 1 1 21 11.5z"/><path d="M8 13l3-3 2 2 3-3"/></svg><span id="dmBadge" class="badge" hidden></span></button>
+    <button id="notifTab" type="button" title="নোটিফিকেশন"><svg class="fillable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="notifBadge" class="badge" hidden></span></button>
+    <button id="profileTab" type="button" title="প্রোফাইল"><svg class="fillable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+    <button id="chatTab" type="button" hidden>💬</button>
   </div>
   <section id="feedPanel" class="active">
-    <div class="composer">
-      <div class="cRow"><div class="avatar" id="myAvatar">?</div>
-      <textarea id="postText" maxlength="2000" placeholder="আপনার মনে কী চলছে?"></textarea></div>
+    <div class="composer" id="composerBox">
+      <div class="cRow"><div class="mAv"><div class="avatar" id="myAvatar">?</div><span class="mDot"></span></div>
+      <textarea id="postText" rows="1" maxlength="2000" placeholder="আপনার মনে কী চলছে?"></textarea>
+      <button id="postPhotoBtn" class="cPhotoBtn2" type="button" title="ছবি"><svg class="phIc" viewBox="0 0 24 24" fill="none" stroke="#45bd62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span>ছবি</span></button></div>
       <input type="file" id="postFile" accept="image/*" hidden>
       <div id="postPreviewWrap" class="postPreviewWrap">
         <img id="postPreviewImg" alt="পোস্ট প্রিভিউ">
-        <span id="postPreviewName">ছবি যুক্ত হয়েছে</span>
+        <span id="postPreviewName">ছবি যুক্ত হয়েছে</span>
         <button id="postPreviewClear" class="postPreviewClear" type="button">✕</button>
       </div>
-      <div class="cBar"><span class="dmhint">পোস্ট, ছবি, লাইক ও কমেন্ট</span>
-      <div class="cBarActions">
-        <button id="postPhotoBtn" class="cPhotoBtn" type="button" title="ছবি যুক্ত করুন">📷 ছবি</button>
-        <button id="publishPost" type="button">পোস্ট করুন</button>
-      </div></div>
+      <div class="cBar"><div class="cBarActions"><button id="publishPost" type="button">পোস্ট করুন</button></div></div>
     </div>
+    <div id="storyRow" class="storyRow"></div>
     <div id="feedList">নিউজফিড লোড হচ্ছে...</div>
   </section>
   <section id="friendsPanel" class="tabPanel"></section>
@@ -569,7 +609,7 @@
         const data = c.toDataURL("image/jpeg", 0.7);
         try {
           await setDoc(doc(db, "members", me.uid), { photo: data }, { merge: true });
-          photoCache.set(me.uid, { at: Date.now(), promise: Promise.resolve(data), lastValue: data });
+          photoCache.set(me.uid, { at: Date.now(), promise: Promise.resolve(data), lastValue: data }); memCache.delete(me.uid); storySig = ""; loadStories(true);
           setPhoto($("myAvatar"), me.uid, myName);
           renderProfile(me.uid, myName);
           saveCurrentAccount();
@@ -611,6 +651,7 @@
           return;
         }
         pendingPostImage = data;
+        $("composerBox").classList.add("open");
         $("postPreviewImg").src = data;
         $("postPreviewName").textContent = f.name || "ছবি যুক্ত হয়েছে";
         $("postPreviewWrap").classList.add("active");
@@ -714,6 +755,7 @@
       await addDoc(collection(db,"posts"),payload);
       field.value="";
       $("postPreviewClear").click();
+      $("composerBox").classList.remove("open");
     }
     catch(e) { alert("পোস্ট করা যায়নি: "+e.code+" — Firestore Rules আপডেট করতে হবে।"); }
     finally { btn.disabled=false; }
@@ -802,7 +844,7 @@
     onSnapshot(query(collection(db,"friendRequests"), where("to","==",me.uid)), sn => { reqIn = sn.docs.map(d => ({id:d.id, ...d.data()})); renderFriends(); }, e => {});
     onSnapshot(query(collection(db,"friendRequests"), where("from","==",me.uid)), sn => { reqOut = sn.docs.map(d => ({id:d.id, ...d.data()})); renderFriends(); }, e => {});
     watchMyPosts();
-    onSnapshot(collection(db,"presence"), sn => { people = sn.docs.map(d => ({uid:d.id, name:d.data().name || "সদস্য"})); renderFriends(); }, e => {});
+    onSnapshot(collection(db,"presence"), sn => { people = sn.docs.map(d => ({uid:d.id, name:d.data().name || "সদস্য"})); renderFriends(); queueStories(); }, e => {});
   }
   function frow(uid, name, btns) {
     const r = document.createElement("div"); r.className = "frow";
@@ -982,6 +1024,73 @@
     setTimeout(updateNotifBadge, 0);
   }
   function openNotifs() { renderNotifs(false); loadCmtNotifs(); }
+  // ================= 🏠 হোম: স্টোরি সারি, সার্চ, মেনু =================
+  const memCache = new Map();
+  async function getMember(u, force) {
+    const c = memCache.get(u);
+    if (!force && c && Date.now() - c.at < 120000) return c.data;
+    let d = {};
+    try { const s = await getDoc(doc(db, "members", u)); if (s.exists()) d = s.data(); } catch (e) {}
+    memCache.set(u, { at: Date.now(), data: d });
+    return d;
+  }
+  let storyTok = 0, storySig = "", stTimer = null;
+  function openImgView(src) { $("lightImg").src = src; $("lightbox").style.display = "flex"; }
+  async function loadStories(force) {
+    if (!me) return;
+    const tok = ++storyTok;
+    const list = people.filter(p => p.uid !== me.uid).slice(0, 40);
+    const [mine, others] = await Promise.all([getMember(me.uid, force), Promise.all(list.map(async p => ({ p, m: await getMember(p.uid, force) })))]);
+    if (tok !== storyTok) return;
+    const cutoff = Date.now() - 86400000;
+    const act = others.filter(o => o.m.story && isImg(o.m.story.img) && (o.m.story.at || 0) > cutoff).sort((a, b) => b.m.story.at - a.m.story.at);
+    const sig = (mine.photo || "").length + "|" + act.map(o => o.p.uid + o.m.story.at).join(",");
+    if (sig === storySig) return;
+    storySig = sig;
+    const row = $("storyRow"); row.innerHTML = "";
+    const cr = mk("div", "stCard stCreate"), pic = mk("div", "stPic");
+    if (isImg(mine.photo)) pic.style.backgroundImage = 'url("' + mine.photo + '")';
+    else { pic.style.background = colorFor(myName || ""); pic.textContent = (myName || "?").trim().charAt(0).toUpperCase(); }
+    cr.append(pic, mk("span", "stPlus", "+"), mk("div", "stLbl", "স্টোরি তৈরি করুন"));
+    cr.onclick = () => $("storyFile").click();
+    row.appendChild(cr);
+    act.forEach(o => {
+      const c = mk("div", "stCard stBg"); c.style.backgroundImage = 'url("' + o.m.story.img + '")';
+      c.append(mk("span", "stNum", "1"), mk("div", "stName", o.p.name));
+      c.onclick = () => openImgView(o.m.story.img);
+      row.appendChild(c);
+    });
+  }
+  const queueStories = () => { clearTimeout(stTimer); stTimer = setTimeout(() => loadStories(), 500); };
+
+  // সার্চ
+  function renderSearch() {
+    const q = ($("searchIn").value || "").trim().toLowerCase(), r = $("searchRes"); r.innerHTML = "";
+    if (!q) { r.appendChild(mk("div", "dmhint", "নাম লিখে সদস্য খুঁজুন")).style.padding = "8px 14px"; return; }
+    const list = people.filter(p => p.uid !== me.uid && p.name.toLowerCase().includes(q)).slice(0, 20);
+    if (!list.length) r.appendChild(mk("div", "dmhint", "কাউকে পাওয়া যায়নি")).style.padding = "8px 14px";
+    list.forEach(p => {
+      const row = mk("div", "mRow"); row.append(avWrap(p.name, p.uid, true), mk("div", "mName", p.name));
+      row.onclick = () => { $("searchBox").hidden = true; openProfile(p.uid, p.name); }; r.appendChild(row);
+    });
+  }
+  $("searchBtn").onclick = () => {
+    if (!me) return;
+    const b = $("searchBox"); b.hidden = !b.hidden;
+    if (!b.hidden) { $("searchIn").value = ""; renderSearch(); $("searchIn").focus(); }
+  };
+  $("searchIn").oninput = renderSearch;
+
+  // ➕ নতুন পোস্ট, ☰ মেনু, মেসেজ আইকন
+  $("createBtn").onclick = () => { if (!me) return; switchTab("feed"); $("postText").focus(); feedPanel.scrollTop = 0; };
+  $("menuBtn").onclick = ev => { ev.stopPropagation(); $("menuPop").hidden = !$("menuPop").hidden; };
+  $("menuPop").onclick = () => { $("menuPop").hidden = true; };
+  document.addEventListener("click", ev => { const m = $("menuPop"); if (!m.hidden && ev.target.closest && !ev.target.closest("#menuBtn")) m.hidden = true; });
+  $("groupBtn").onclick = () => switchTab("chat");
+  $("msgTab").onclick = () => $("dmBtn").click();
+  const pt = $("postText"), cb = $("composerBox");
+  pt.addEventListener("focus", () => cb.classList.add("open"));
+
   let profTok = 0;
   const PHONE_RE = /^[+0-9 \-]{6,20}$/;
   const seenViews = new Set(JSON.parse(localStorage.getItem("seenPosts") || "[]"));
@@ -1437,7 +1546,7 @@
     try {
       const d = compressImageDataUrl(await readImg(f), 480, 0.4);
       if (d.length > 120000) { alert("ছবি বড়। ছোট ছবি দিন।"); return; }
-      if (await saveMember({ story: { img: d, at: Date.now() } })) { alert("স্টোরি যোগ হয়েছে (২৪ ঘণ্টা থাকবে)। প্রোফাইল ছবিতে রঙিন বৃত্ত দেখা যাবে।"); renderProfile(me.uid, myName); }
+      if (await saveMember({ story: { img: d, at: Date.now() } })) { alert("স্টোরি যোগ হয়েছে (২৪ ঘণ্টা থাকবে)। প্রোফাইল ছবিতে রঙিন বৃত্ত দেখা যাবে।"); renderProfile(me.uid, myName); memCache.delete(me.uid); storySig = ""; loadStories(true); }
     } catch (err) { alert("ছবি পড়া যায়নি।"); }
   };
   $("hlFile").onchange = async e => {
@@ -1503,7 +1612,7 @@
         return { id: d.id, fuid, fname: g.names?.[fuid] || "বন্ধু", last: g.last || null, at, unread: !!g.last && g.last.uid !== me.uid && at > seen };
       }).filter(c => c.last).sort((x, y) => y.at - x.at);
       const n = dmChats.filter(c => c.unread).length;
-      $("dmBtn").textContent = "💬 মেসেজ" + (n ? " (" + n + ")" : "");
+      $("dmBtn").textContent = "💬 মেসেজ" + (n ? " (" + n + ")" : ""); $("dmBadge").textContent = n > 99 ? "99+" : n; $("dmBadge").hidden = !n;
       renderDmList();
     }, e => {});
   }
