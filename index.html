@@ -369,6 +369,7 @@
   .stBg::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#0009)}
   .stNum{position:absolute;top:8px;left:8px;z-index:1;background:#1877f2;color:#fff;border-radius:7px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
   .stName{position:absolute;left:8px;right:8px;bottom:8px;z-index:1;color:#fff;font-weight:600;font-size:14px;text-shadow:0 1px 3px #000;overflow-wrap:anywhere}
+  #myAvWrap{cursor:pointer}
 </style>
 </head>
 <body>
@@ -386,7 +387,8 @@
     <div id="menuPop" hidden>
       <button class="hbtn" id="dmBtn" type="button">💬 মেসেজ</button>
       <button class="hbtn" id="groupBtn" type="button">👪 গ্রুপ চ্যাট</button>
-      <button class="hbtn" id="gameBtn" type="button">🎮 গেম</button>
+      <button class="hbtn" id="profileBtn" type="button">👤 আমার প্রোফাইল</button>
+      <button class="hbtn" id="gameBtn" type="button" hidden>🎮 গেম</button>
       <button class="hbtn" id="adminBtn" type="button">🔑 অ্যাডমিন লগইন</button>
     </div>
   </header>
@@ -396,12 +398,13 @@
     <button id="friendsTab" type="button" title="বন্ধু"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.8 4.5 4.5"/></svg><span id="reqBadge" class="badge" hidden></span></button>
     <button id="msgTab" type="button" title="মেসেজ"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.4-5A8.4 8.4 0 1 1 21 11.5z"/><path d="M8 13l3-3 2 2 3-3"/></svg><span id="dmBadge" class="badge" hidden></span></button>
     <button id="notifTab" type="button" title="নোটিফিকেশন"><svg class="fillable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="notifBadge" class="badge" hidden></span></button>
-    <button id="profileTab" type="button" title="প্রোফাইল"><svg class="fillable" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></button>
+    <button id="gameNav" type="button" title="গেম"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="14" r="1"/></svg></button>
+    <button id="profileTab" type="button" hidden>👤</button>
     <button id="chatTab" type="button" hidden>💬</button>
   </div>
   <section id="feedPanel" class="active">
     <div class="composer" id="composerBox">
-      <div class="cRow"><div class="mAv"><div class="avatar" id="myAvatar">?</div><span class="mDot"></span></div>
+      <div class="cRow"><div class="mAv" id="myAvWrap"><div class="avatar" id="myAvatar">?</div><span class="mDot"></span></div>
       <textarea id="postText" rows="1" maxlength="2000" placeholder="আপনার মনে কী চলছে?"></textarea>
       <button id="postPhotoBtn" class="cPhotoBtn2" type="button" title="ছবি"><svg class="phIc" viewBox="0 0 24 24" fill="none" stroke="#45bd62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span>ছবি</span></button></div>
       <input type="file" id="postFile" accept="image/*" hidden>
@@ -1087,13 +1090,16 @@
   $("menuPop").onclick = () => { $("menuPop").hidden = true; };
   document.addEventListener("click", ev => { const m = $("menuPop"); if (!m.hidden && ev.target.closest && !ev.target.closest("#menuBtn")) m.hidden = true; });
   $("groupBtn").onclick = () => switchTab("chat");
+  $("profileBtn").onclick = () => { if (me) switchTab("profile"); };
+  $("gameNav").onclick = () => { if (me) $("gameBtn").click(); };
+  $("myAvWrap").onclick = () => { if (me) switchTab("profile"); };
   $("msgTab").onclick = () => $("dmBtn").click();
   const pt = $("postText"), cb = $("composerBox");
   pt.addEventListener("focus", () => cb.classList.add("open"));
 
   let profTok = 0;
   const PHONE_RE = /^[+0-9 \-]{6,20}$/;
-  const seenViews = new Set(JSON.parse(localStorage.getItem("seenPosts") || "[]"));
+  let seenViews; try { seenViews = new Set(JSON.parse(localStorage.getItem("seenPosts") || "[]")); } catch (e) { seenViews = new Set(); }
   const viewObserver = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const id = e.target.dataset.pid; viewObserver.unobserve(e.target);
@@ -1721,8 +1727,14 @@
     const cb2P = document.createElement("button");
     cb2P.className = "bigbtn";
     cb2P.style.background = "linear-gradient(135deg, #8d6e63, #5d4037)";
-    cb2P.textContent = "🎯 Disc Pool / ক্যারাম (👥 ২ জন)";
-    cb2P.onclick = () => openCarrom("2p");
+    cb2P.textContent = "🎯 নতুন অনলাইন ক্যারাম (২ জন)";
+    cb2P.onclick = () => newOnlineCarrom();
+
+    const cbHot = document.createElement("button");
+    cbHot.className = "bigbtn";
+    cbHot.style.background = "#6d4c41";
+    cbHot.textContent = "🎯 ক্যারাম (একই ফোনে ২ জন)";
+    cbHot.onclick = () => openCarrom("2p");
 
     const nbBot = document.createElement("button");
     nbBot.className = "bigbtn";
@@ -1748,7 +1760,7 @@
     lb.onclick = newLudoGame;
 
     const list = document.createElement("div");
-    gbody.append(cbAI, cb2P, nbBot, nb, lbBot, lb, list);
+    gbody.append(cbAI, cb2P, cbHot, nbBot, nb, lbBot, lb, list);
 
     if (unsubList) unsubList();
     cleanupFinishedGames();
@@ -1759,6 +1771,7 @@
       snap.forEach((d) => {
         const g = d.data({ serverTimestamps: "estimate" });
         if (g.status === "done") return;
+        if (g.type !== "ludo" && g.type !== "carrom" && !g.X) return;
         shown++;
         const item = document.createElement("div");
         item.className = "gitem";
@@ -1769,7 +1782,11 @@
         if (g.type === "ludo") {
           title.textContent = "🎲 " + g.players.map(p=>p.name).join(" বনাম ");
           typeBadge.textContent = g.hasBot ? "লুডু · বট" : `লুডু · ${g.players.length}/4`;
-        } else {
+        } else if (g.type === "carrom") {
+          const ps = g.players || [];
+          title.textContent = "🎯 " + (ps.map(p => p.name).join(" বনাম ") || "ক্যারাম");
+          typeBadge.textContent = "ক্যারাম · অনলাইন";
+        } else if (g.X) {
           title.textContent = "❌ " + g.X.name + "  vs  ⭕ " + (g.O ? g.O.name : "...");
           typeBadge.textContent = g.hasBot ? "টিক-ট্যাক-টো · বট" : "টিক-ট্যাক-টো · অনলাইন";
         }
@@ -1781,10 +1798,11 @@
         b.className = "hbtn";
         b.style.background = "#34a853";
         b.style.color = "#fff";
-        b.textContent = g.type === "ludo"
-          ? (g.status === "waiting" && !g.players.some(p=>p.uid===me.uid) ? "Join" : "দেখুন")
-          : (g.status === "waiting" && g.X.uid !== me.uid ? "Join" : "দেখুন");
-        b.onclick = () => g.type === "ludo" ? openLudo(d.id) : openGame(d.id);
+        const mine = g.type === "ludo" || g.type === "carrom"
+          ? (g.players || []).some(p => p.uid === me.uid)
+          : g.X && g.X.uid === me.uid;
+        b.textContent = g.status === "waiting" && !mine ? "Join" : "দেখুন";
+        b.onclick = () => g.type === "ludo" ? openLudo(d.id) : g.type === "carrom" ? openCarrom("net", d.id) : openGame(d.id);
         item.append(left, b);
         list.appendChild(item);
       });
@@ -1805,14 +1823,60 @@
   }
 
   // =========================================================
-  // 🎯 Disc Pool / Carrom (কম্পিউটার AI ও ২ জন)
+  // 🎯 Disc Pool / Carrom (কম্পিউটার, একই ফোন, অনলাইন ২ জন)
   // =========================================================
-  function openCarrom(mode) {
+  function makeCarromCoins() {
+    const SIZE = 600, COIN_R = 14, coins = [];
+    const cx = SIZE / 2, cy = SIZE / 2;
+    const push = (x, y, type) => coins.push({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, type, active: true });
+    push(cx, cy, "red");
+    const d1 = COIN_R * 2.05;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      push(cx + Math.cos(a) * d1, cy + Math.sin(a) * d1, i % 2 === 0 ? "white" : "black");
+    }
+    const d2 = COIN_R * 4.1;
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      push(cx + Math.cos(a) * d2, cy + Math.sin(a) * d2, i % 2 === 0 ? "white" : "black");
+    }
+    return coins;
+  }
+
+  function newOnlineCarrom() {
+    addDoc(collection(db, "games"), {
+      type: "carrom", status: "waiting",
+      players: [{ uid: me.uid, name: (myName || "প্লেয়ার ১").slice(0, 30) }],
+      turn: 0, coins: makeCarromCoins(),
+      queenPocketedBy: null, pendingQueen: null,
+      phase: "aim", shot: null, shotN: 0, shotBy: "", winner: null, note: "",
+      createdAt: serverTimestamp()
+    }).then(ref => openCarrom("net", ref.id)).catch(e => alert("ক্যারাম তৈরি হয়নি: " + e.code));
+  }
+
+  async function joinOnlineCarrom(id) {
+    const ref = doc(db, "games", id);
+    try {
+      await runTransaction(db, async (tx) => {
+        const s = await tx.get(ref);
+        if (!s.exists()) return;
+        const g = s.data();
+        if (g.type !== "carrom" || g.status !== "waiting") return;
+        if ((g.players || []).some(p => p.uid === me.uid) || (g.players || []).length >= 2) return;
+        tx.update(ref, {
+          players: [...g.players, { uid: me.uid, name: (myName || "প্লেয়ার ২").slice(0, 30) }],
+          status: "playing"
+        });
+      });
+    } catch (e) { alert("Join হয়নি: " + e.code); }
+  }
+
+  function openCarrom(mode, netId) {
     if (unsubList) { unsubList(); unsubList = null; }
     if (unsubGame) { unsubGame(); unsubGame = null; }
     stopCarrom();
 
-    $("gtitle").textContent = mode === "ai" ? "🎯 Disc Pool (vs কম্পিউটার)" : "🎯 Disc Pool (২ জন)";
+    $("gtitle").textContent = mode === "ai" ? "🎯 Disc Pool (vs কম্পিউটার)" : mode === "net" ? "🎯 Disc Pool (অনলাইন)" : "🎯 Disc Pool (একই ফোন)";
     gbody.innerHTML = "";
 
     const wrap = mk("div", "carrom-wrap");
@@ -1824,7 +1888,7 @@
 
     const p1box = mk("div", "carrom-pbox");
     p1box.style.textAlign = "right";
-    const p1name = mk("span", "", mode === "ai" ? "🤖 কম্পিউটার (কালো)" : "⚫ প্লেয়ার ২ (কালো)");
+    const p1name = mk("span", "", mode === "ai" ? "🤖 কম্পিউটার (কালো)" : mode === "net" ? "⚫ অপেক্ষায় (কালো)" : "⚫ প্লেয়ার ২ (কালো)");
     const p1score = mk("span", "carrom-score", "0 / 9");
     p1box.append(p1name, p1score);
 
@@ -1847,11 +1911,14 @@
     ctl.append(lbl, slider);
 
     const btnRow = mk("div", "ludo-controls");
-    const restartBtn = mk("button", "lbtn", "🔄 নতুন বোর্ড");
-    restartBtn.onclick = () => openCarrom(mode);
+    const restartBtn = mk("button", "lbtn", mode === "net" ? "🔄 নতুন অনলাইন" : "🔄 নতুন বোর্ড");
+    restartBtn.onclick = () => mode === "net" ? newOnlineCarrom() : openCarrom(mode);
+    const joinBtn = mk("button", "lbtn", "✅ খেলায় যোগ দিন");
+    joinBtn.style.display = "none";
+    if (mode === "net") joinBtn.onclick = () => joinOnlineCarrom(netId);
     const backBtn = mk("button", "lbtn gray", "⬅️ গেমের তালিকা");
     backBtn.onclick = showList;
-    btnRow.append(restartBtn, backBtn);
+    btnRow.append(restartBtn, joinBtn, backBtn);
 
     wrap.append(hud, statusEl, canvas, ctl, btnRow);
     gbody.appendChild(wrap);
@@ -1874,6 +1941,126 @@
     let queenPocketedBy = null;
     let pendingQueen = null;
     let aiTimer = null;
+    let netPlayers = [];
+    let netSeat = -1;
+    let netStatus = "waiting";
+    let netHold = false;
+    let netBusy = false;
+    let netShotMine = false;
+    let netShotSeen = 0;
+    let netAsFallback = false;
+    let netFallbackTimer = null;
+
+    function clearNetFallback() {
+      if (netFallbackTimer) { clearTimeout(netFallbackTimer); netFallbackTimer = null; }
+    }
+
+    function seatName(i) {
+      if (mode === "net") return netPlayers[i]?.name || (i === 0 ? "সাদা" : "কালো");
+      if (i === 0) return myName || "প্লেয়ার ১";
+      return mode === "ai" ? "কম্পিউটার" : "প্লেয়ার ২";
+    }
+    function loadCoins(list) {
+      coins = (list || []).map(c => ({ x: c.x, y: c.y, vx: 0, vy: 0, r: COIN_R, type: c.type, active: c.active !== false }));
+    }
+    function packCoins() {
+      return coins.map(c => ({ x: Math.round(c.x * 10) / 10, y: Math.round(c.y * 10) / 10, type: c.type, active: !!c.active }));
+    }
+    async function publishResult(note, winner, fallback) {
+      const ref = doc(db, "games", netId);
+      const packed = packCoins();
+      const nextTurn = turn;
+      const qBy = queenPocketedBy;
+      const pQ = pendingQueen;
+      const over = winner === 0 || winner === 1;
+      let stale = false;
+      let wrote = false;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        stale = false;
+        wrote = false;
+        try {
+          await runTransaction(db, async (tx) => {
+            wrote = false;
+            stale = false;
+            const s = await tx.get(ref);
+            if (!s.exists()) { stale = true; return; }
+            const g = s.data();
+            const seat = (g.players || []).findIndex(p => p.uid === me.uid);
+            if (seat < 0) { stale = true; return; }
+            if (!fallback && g.phase === "aim") return;
+            if (g.phase !== "moving") { stale = true; return; }
+            if (!fallback && g.shotBy !== me.uid) { stale = true; return; }
+            tx.update(ref, {
+              coins: packed, turn: nextTurn, queenPocketedBy: qBy, pendingQueen: pQ,
+              phase: over ? "over" : "aim", status: over ? "done" : "playing",
+              shot: null, winner: over ? winner : null, note: note || ""
+            });
+            wrote = true;
+          });
+        } catch (e) { stale = true; }
+        if (stale || wrote) break;
+        await new Promise(r => setTimeout(r, 200));
+      }
+      if (!wrote) stale = true;
+      netShotMine = false;
+      netHold = false;
+      netBusy = false;
+      netAsFallback = false;
+      if (stale) {
+        try { const s = await getDoc(ref); if (s.exists()) applyNet(s.data()); } catch (e) {}
+        return;
+      }
+      if (!over && state !== "over") resetStriker(note);
+    }
+    function applyNet(g) {
+      netPlayers = g.players || [];
+      netSeat = netPlayers.findIndex(p => p.uid === me.uid);
+      netStatus = g.status || "waiting";
+      p0name.textContent = "⚪ " + (netPlayers[0]?.name || "অপেক্ষায়") + " (সাদা)";
+      p1name.textContent = "⚫ " + (netPlayers[1]?.name || "অপেক্ষায়") + " (কালো)";
+      joinBtn.style.display = netStatus === "waiting" && netSeat < 0 ? "" : "none";
+      if (netHold) return;
+      queenPocketedBy = g.queenPocketedBy == null ? null : g.queenPocketedBy;
+      pendingQueen = g.pendingQueen == null ? null : g.pendingQueen;
+      turn = g.turn || 0;
+      if (netStatus === "waiting") {
+        clearNetFallback();
+        if (g.coins) loadCoins(g.coins);
+        state = "wait";
+        slider.disabled = true;
+        striker = { x: 300, y: baselineY(0), vx: 0, vy: 0, r: STRIKER_R, active: true };
+        statusEl.textContent = netSeat === 0 ? "⏳ বন্ধুর যোগ দেওয়ার অপেক্ষা..." : "⏳ খেলোয়াড়ের অপেক্ষায়";
+        updateHUD();
+        return;
+      }
+      if ((g.status === "done" || g.phase === "over") && g.phase !== "moving") {
+        clearNetFallback();
+        if (g.coins) loadCoins(g.coins);
+        state = "over";
+        slider.disabled = true;
+        striker = null;
+        statusEl.textContent = "🏆 " + seatName(g.winner) + " জয়ী!";
+        updateHUD();
+        return;
+      }
+      if (g.phase === "moving" && g.shot && g.shotN !== netShotSeen) {
+        clearNetFallback();
+        netShotSeen = g.shotN;
+        if (g.coins) loadCoins(g.coins);
+        striker = { x: g.shot.x, y: g.shot.y, vx: g.shot.vx, vy: g.shot.vy, r: STRIKER_R, active: true };
+        pocketedThisTurn = [];
+        dragging = false;
+        state = "moving";
+        slider.disabled = true;
+        statusEl.textContent = "শট চলছে...";
+        updateHUD();
+        return;
+      }
+      if (g.phase === "moving") return;
+      clearNetFallback();
+      if (g.coins) loadCoins(g.coins);
+      resetStriker(g.note || "");
+    }
 
     function clearAiTimer() {
       if (aiTimer) {
@@ -1932,11 +2119,15 @@
           aiTimer = null;
           aiTakeShot();
         }, 800);
+      } else if (mode === "net" && (netBusy || netStatus !== "playing" || netSeat !== turn)) {
+        state = "wait";
+        slider.disabled = true;
+        if (netStatus !== "playing") statusEl.textContent = netSeat === 0 ? "⏳ বন্ধুর যোগ দেওয়ার অপেক্ষা..." : "⏳ খেলোয়াড়ের অপেক্ষায়";
+        else statusEl.textContent = (prefixMsg ? prefixMsg + " · " : "") + (netBusy && netSeat === turn ? "শট সেভ হচ্ছে..." : "⏳ " + seatName(turn) + "-এর চাল");
       } else {
         state = "aim";
         slider.disabled = false;
-        const who = turn === 0 ? "⚪ " + (myName || "প্লেয়ার ১") : "⚫ প্লেয়ার ২";
-        statusEl.textContent = (prefixMsg ? prefixMsg + " · " : "") + who + "-এর চাল: স্ট্রাইকার টেনে শট নিন";
+        statusEl.textContent = (prefixMsg ? prefixMsg + " · " : "") + seatName(turn) + "-এর চাল: স্ট্রাইকার টেনে শট নিন";
       }
     }
 
@@ -1978,11 +2169,26 @@
       if (dist < 12) return;
       const power = Math.min(dist, 150) * 0.19;
       const angle = Math.atan2(dy, dx);
-      striker.vx = Math.cos(angle) * power;
-      striker.vy = Math.sin(angle) * power;
+      striker.vx = Math.round(Math.cos(angle) * power * 1000) / 1000;
+      striker.vy = Math.round(Math.sin(angle) * power * 1000) / 1000;
       state = "moving";
       slider.disabled = true;
       statusEl.textContent = "শট নেওয়া হয়েছে...";
+      if (mode === "net") {
+        netBusy = true;
+        netHold = true;
+        netShotMine = true;
+        const ref = doc(db, "games", netId);
+        const shot = { x: Math.round(striker.x * 10) / 10, y: Math.round(striker.y * 10) / 10, vx: striker.vx, vy: striker.vy };
+        runTransaction(db, async (tx) => {
+          const s = await tx.get(ref);
+          if (!s.exists()) return;
+          const g = s.data();
+          const seat = (g.players || []).findIndex(p => p.uid === me.uid);
+          if (g.type !== "carrom" || g.status !== "playing" || g.phase !== "aim" || seat !== g.turn) return;
+          tx.update(ref, { phase: "moving", shot, shotBy: me.uid, shotN: (g.shotN || 0) + 1 });
+        }).catch(() => {});
+      }
     };
 
     canvas.addEventListener("pointerdown", onDown);
@@ -2110,8 +2316,9 @@
     }
 
     function updateHUD() {
-      const whiteDone = 9 - coins.filter(c => c.active && c.type === "white").length;
-      const blackDone = 9 - coins.filter(c => c.active && c.type === "black").length;
+      const hasWhite = coins.some(c => c.type === "white");
+      const whiteDone = hasWhite ? 9 - coins.filter(c => c.active && c.type === "white").length : 0;
+      const blackDone = coins.some(c => c.type === "black") ? 9 - coins.filter(c => c.active && c.type === "black").length : 0;
       p0score.textContent = `${whiteDone} / 9` + (queenPocketedBy === 0 ? " 👑" : "");
       p1score.textContent = `${blackDone} / 9` + (queenPocketedBy === 1 ? " 👑" : "");
       p0box.classList.toggle("active", turn === 0);
@@ -2119,6 +2326,23 @@
     }
 
     function endTurn() {
+      if (state !== "moving") return;
+      if (mode === "net" && !netShotMine) {
+        state = "wait";
+        slider.disabled = true;
+        statusEl.textContent = "ফলাফল আসছে...";
+        clearNetFallback();
+        netFallbackTimer = setTimeout(() => {
+          netFallbackTimer = null;
+          if (state !== "wait" || netHold || netSeat < 0) return;
+          netAsFallback = true;
+          netShotMine = true;
+          state = "moving";
+          endTurn();
+        }, 4500);
+        return;
+      }
+      state = "resolving";
       clearAiTimer();
       const myColor = turn === 0 ? "white" : "black";
       const foul = pocketedThisTurn.includes("striker");
@@ -2171,13 +2395,15 @@
         const winner = whiteLeft === 0 ? 0 : 1;
         state = "over";
         slider.disabled = true;
-        statusEl.textContent = winner === 0 ? "🏆 " + (myName || "প্লেয়ার ১") + " জয়ী!" : (mode === "ai" ? "🤖 কম্পিউটার জয়ী!" : "🏆 প্লেয়ার ২ জয়ী!");
+        statusEl.textContent = "🏆 " + seatName(winner) + " জয়ী!";
+        if (mode === "net") publishResult("", winner, netAsFallback);
         return;
       }
 
       const keepTurn = !foul && (gotOwn || pendingQueen === turn);
       if (!keepTurn) turn = 1 - turn;
       updateHUD();
+      if (mode === "net") { publishResult(note, null, netAsFallback); return; }
       resetStriker(note);
     }
 
@@ -2275,14 +2501,25 @@
 
     carromCleanup = () => {
       clearAiTimer();
+      clearNetFallback();
       canvas.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
 
-    setupCoins();
-    resetStriker();
-    updateHUD();
+    if (mode === "net") {
+      state = "wait";
+      slider.disabled = true;
+      statusEl.textContent = "গেম লোড হচ্ছে...";
+      unsubGame = onSnapshot(doc(db, "games", netId), (sn) => {
+        if (!sn.exists()) { showList(); return; }
+        applyNet(sn.data());
+      }, (e) => { statusEl.textContent = "গেম লোড হয়নি: " + (e.code || ""); });
+    } else {
+      setupCoins();
+      resetStriker();
+      updateHUD();
+    }
     loop();
   }
 
@@ -2502,6 +2739,7 @@
   }
 
   let ludoBotTimer = null, lastLudoBotKey = "";
+    autoPassByKey.clear();
 
   async function botStepLudo(id) {
     const ref = doc(db, "games", id);
@@ -2600,6 +2838,7 @@
     if(ludoPassTimer){clearTimeout(ludoPassTimer);ludoPassTimer=null;}
     if(ludoBotTimer){clearTimeout(ludoBotTimer);ludoBotTimer=null;}
     lastLudoBotKey = "";
+    autoPassByKey.clear();
     stopCarrom();
     $("gtitle").textContent="🎲 লুডু";
     unsubGame=onSnapshot(doc(db,"games",id),sn=>{
