@@ -305,6 +305,36 @@
   .chBtn{width:100%;padding:14px;border-radius:24px;border:0;font-size:16px;cursor:pointer;margin-top:10px}
   .chGray{background:#f0f2f5;color:#050505}
   .chOutline{background:#fff;border:1px solid #1877f2;color:#1877f2}
+
+  /* বন্ধু পেজ ও নোটিফিকেশন */
+  #socialNav button{font-size:12px;padding:12px 0}
+  .fpg,.ntf{background:#fff;min-height:100%;padding:0 0 16px}
+  .fpgTitle{font-size:26px;font-weight:800;padding:14px 14px 8px}
+  .fpgChips{display:flex;gap:8px;padding:6px 14px 12px;overflow-x:auto}
+  .fpgChip{flex:none;border:0;border-radius:20px;background:#e4e6eb;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;color:#050505}
+  .fpgChip.on{background:#e7f3ff;color:#1877f2}
+  .fpgH{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:700;padding:12px 14px 6px}
+  .fpgEmpty{padding:6px 14px 12px}
+  .rqCard{display:flex;gap:12px;padding:8px 14px;align-items:flex-start}
+  .rqAv.avatar{width:84px;height:84px;font-size:34px;cursor:pointer}
+  .rqMid{flex:1;min-width:0}
+  .rqTop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .rqName{font-size:17px;font-weight:600;cursor:pointer;overflow-wrap:anywhere}
+  .rqTime{font-size:13px;color:#65676b;flex:none}
+  .rqMut{display:flex;align-items:center;gap:6px;color:#65676b;font-size:14px;margin-top:3px}
+  .rqStack{display:inline-flex}
+  .rqStack .avatar{width:22px;height:22px;font-size:10px;border:2px solid #fff;margin-right:-8px}
+  .rqBtns{display:flex;gap:8px;margin-top:8px}
+  .rqBtns .fbtn{flex:1;padding:9px 6px;font-size:15px}
+  .ntfGrp{font-size:19px;font-weight:700;padding:12px 14px 4px}
+  .ntfRow{display:flex;gap:12px;padding:10px 14px;cursor:pointer}
+  .ntfRow.unread{background:#e7f3ff}
+  .ntfAv{position:relative;flex:none}
+  .ntfAv .avatar{width:56px;height:56px;font-size:22px}
+  .ntfIc{position:absolute;right:-4px;bottom:-2px;background:#fff;border-radius:50%;width:22px;height:22px;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px #0002}
+  .ntfMid{flex:1;min-width:0}
+  .ntfTx{font-size:15px;overflow-wrap:anywhere}
+  .ntfTime{font-size:13px;color:#65676b;margin-top:2px}
 </style>
 </head>
 <body>
@@ -324,6 +354,7 @@
     <button id="feedTab" class="active" type="button">🏠 ফিড</button>
     <button id="friendsTab" type="button">👥 বন্ধু<span id="reqBadge" class="badge" hidden></span></button>
     <button id="chatTab" type="button">💬 চ্যাট</button>
+    <button id="notifTab" type="button">🔔 নোটিশ<span id="notifBadge" class="badge" hidden></span></button>
     <button id="profileTab" type="button">👤 প্রোফাইল</button>
   </div>
   <section id="feedPanel" class="active">
@@ -345,6 +376,7 @@
     <div id="feedList">নিউজফিড লোড হচ্ছে...</div>
   </section>
   <section id="friendsPanel" class="tabPanel"></section>
+  <section id="notifPanel" class="tabPanel"></section>
   <section id="profilePanel" class="tabPanel"></section>
   <div id="messages" class="chat-hidden"></div>
   <div id="bar" class="chat-hidden">
@@ -480,12 +512,14 @@
     feedPanel.classList.toggle("active", tab === "feed");
     $("friendsPanel").classList.toggle("active", tab === "friends");
     $("profilePanel").classList.toggle("active", tab === "profile");
+    $("notifPanel").classList.toggle("active", tab === "notif");
     $("messages").classList.toggle("chat-hidden", !chat);
     $("bar").classList.toggle("chat-hidden", !chat);
-    ["feed","friends","chat","profile"].forEach(t => $(t+"Tab").classList.toggle("active", t === tab));
+    ["feed","friends","chat","notif","profile"].forEach(t => $(t+"Tab").classList.toggle("active", t === tab));
     if (tab === "profile") renderProfile(me.uid, myName);
+    if (tab === "notif") openNotifs();
   }
-  ["feed","friends","chat","profile"].forEach(t => { $(t+"Tab").onclick = () => switchTab(t); });
+  ["feed","friends","chat","notif","profile"].forEach(t => { $(t+"Tab").onclick = () => switchTab(t); });
 
 
   function colorFor(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;return "hsl("+h+",55%,45%)";}
@@ -767,6 +801,7 @@
   function watchFriends() {
     onSnapshot(query(collection(db,"friendRequests"), where("to","==",me.uid)), sn => { reqIn = sn.docs.map(d => ({id:d.id, ...d.data()})); renderFriends(); }, e => {});
     onSnapshot(query(collection(db,"friendRequests"), where("from","==",me.uid)), sn => { reqOut = sn.docs.map(d => ({id:d.id, ...d.data()})); renderFriends(); }, e => {});
+    watchMyPosts();
     onSnapshot(collection(db,"presence"), sn => { people = sn.docs.map(d => ({uid:d.id, name:d.data().name || "সদস্য"})); renderFriends(); }, e => {});
   }
   function frow(uid, name, btns) {
@@ -777,35 +812,176 @@
     btns.forEach(([t, fn, gray]) => { const b = document.createElement("button"); b.className = "fbtn" + (gray ? " gray" : ""); b.textContent = t; b.onclick = fn; r.appendChild(b); });
     return r;
   }
+  // ================= 👥 বন্ধু পেজ (Facebook স্টাইল) =================
+  const bn = n => Number(n).toLocaleString("bn-BD");
+  function ago(ms) {
+    const s = Math.max(0, (Date.now() - ms) / 1000);
+    if (s < 60) return "এইমাত্র";
+    const m = s / 60; if (m < 60) return bn(Math.floor(m)) + " মিনিট";
+    const h = m / 60; if (h < 24) return bn(Math.floor(h)) + " ঘণ্টা";
+    const d = h / 24; if (d < 7) return bn(Math.floor(d)) + " দিন";
+    return bn(Math.floor(d / 7)) + " সপ্তাহ";
+  }
+  const tsMs = t => (t && t.toMillis ? t.toMillis() : Date.now());
+  let friendsView = "main", showAllReq = false;
+  const mutualCache = new Map();
+  function setFriendsView(v) { friendsView = v; showAllReq = false; renderFriends(); }
+  function mutualOf(uid) {
+    if (mutualCache.has(uid)) { const v = mutualCache.get(uid); return v === "loading" ? null : v; }
+    mutualCache.set(uid, "loading");
+    friendsOf(uid).then(m => {
+      if (!m) { mutualCache.set(uid, { list: null }); }
+      else { const mine = myFriends(), list = []; m.forEach((n, k) => { if (mine.has(k)) list.push([k, n]); }); mutualCache.set(uid, { list }); }
+      renderFriends();
+    });
+    return null;
+  }
+  function personCard(uid, name, timeMs, btns, mutual) {
+    const c = mk("div", "rqCard"), av = mkAvatar(name, uid); av.classList.add("rqAv"); av.onclick = () => openProfile(uid, name);
+    const r = mk("div", "rqMid"), top = mk("div", "rqTop");
+    const nm = mk("div", "rqName", name); nm.onclick = () => openProfile(uid, name);
+    top.appendChild(nm); if (timeMs) top.appendChild(mk("span", "rqTime", ago(timeMs)));
+    r.appendChild(top);
+    if (mutual && mutual.list && mutual.list.length) {
+      const m = mk("div", "rqMut"), st = mk("span", "rqStack");
+      mutual.list.slice(0, 2).forEach(([mu, mn]) => st.appendChild(mkAvatar(mn, mu)));
+      m.append(st, document.createTextNode(" " + bn(mutual.list.length) + "জন মিউচুয়াল বন্ধু")); r.appendChild(m);
+    }
+    const b = mk("div", "rqBtns");
+    btns.forEach(([t, fn, gray]) => { const x = mk("button", "fbtn" + (gray ? " gray" : ""), t); x.onclick = fn; b.appendChild(x); });
+    r.appendChild(b); c.append(av, r); return c;
+  }
   function renderFriends() {
     if (!me) return;
     const pane = $("friendsPanel"); pane.innerHTML = "";
     const accepted = [...reqIn, ...reqOut].filter(r => r.status === "accepted");
     const friends = new Map(accepted.map(r => r.from === me.uid ? [r.to, r.toName] : [r.from, r.fromName]));
-    const pending = reqIn.filter(r => r.status === "pending");
+    const pending = reqIn.filter(r => r.status === "pending").sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt));
     const sent = new Map(reqOut.filter(r => r.status === "pending").map(r => [r.to, r.id]));
     const gotFrom = new Set(pending.map(r => r.from));
     $("reqBadge").textContent = pending.length; $("reqBadge").hidden = !pending.length;
-    const title = t => { const h = document.createElement("div"); h.className = "secTitle"; h.textContent = t; pane.appendChild(h); };
-    if (pending.length) {
-      title("ফ্রেন্ড রিকোয়েস্ট (" + pending.length + ")");
-      pending.forEach(r => pane.appendChild(frow(r.from, r.fromName || "সদস্য", [
-        ["কনফার্ম", async () => { try { await updateDoc(doc(db,"friendRequests",r.id), {status:"accepted"}); } catch(e) { alert("হয়নি: " + e.code); } }],
-        ["মুছুন", async () => { try { await deleteDoc(doc(db,"friendRequests",r.id)); } catch(e) { alert("হয়নি: " + e.code); } }, true]
-      ])));
-    }
-    title("আমার বন্ধু (" + friends.size + ")");
-    if (!friends.size) { const e = document.createElement("div"); e.className = "dmhint"; e.style.padding = "0 12px"; e.textContent = "এখনো কোনো বন্ধু নেই।"; pane.appendChild(e); }
-    friends.forEach((name, uid) => pane.appendChild(frow(uid, name || "সদস্য", [["💬 মেসেজ", () => openDm(uid, name)]])));
-    title("যাদের চিনতে পারেন");
-    people.filter(p => p.uid !== me.uid && !friends.has(p.uid) && !gotFrom.has(p.uid)).forEach(p => {
-      const rid = sent.get(p.uid);
-      pane.appendChild(frow(p.uid, p.name, [rid
-        ? ["অনুরোধ বাতিল", async () => { try { await deleteDoc(doc(db,"friendRequests",rid)); } catch(e) { alert("হয়নি: " + e.code); } }, true]
-        : ["➕ যোগ করুন", async () => { try { await setDoc(doc(db,"friendRequests",reqId(me.uid,p.uid)), {from:me.uid, to:p.uid, fromName:myName, toName:p.name, status:"pending", createdAt:serverTimestamp()}); } catch(e) { alert("অনুরোধ যায়নি: " + e.code); } }]
-      ]));
+    const activeFr = [...friends.entries()].filter(([u]) => isOnline(u));
+    const wrap = mk("div", "fpg");
+    wrap.appendChild(mk("div", "fpgTitle", "বন্ধু"));
+    const chips = mk("div", "fpgChips");
+    [["active", "🟢 " + bn(activeFr.length) + " জন অ্যাকটিভ"], ["suggest", "সাজেশন"], ["mine", "আপনার বন্ধু"]].forEach(([k, t]) => {
+      const c = mk("button", "fpgChip" + (friendsView === k ? " on" : ""), t); c.onclick = () => setFriendsView(friendsView === k ? "main" : k); chips.appendChild(c);
     });
+    wrap.appendChild(chips);
+    const title = (t, right) => { const h = mk("div", "fpgH"); h.appendChild(mk("span", "", t)); if (right) h.appendChild(right); wrap.appendChild(h); };
+    const empty = t => wrap.appendChild(mk("div", "dmhint fpgEmpty", t));
+    const addBtn = p => {
+      const rid = sent.get(p.uid);
+      return rid
+        ? [["অনুরোধ বাতিল", async () => { try { await deleteDoc(doc(db,"friendRequests",rid)); } catch(e) { alert("হয়নি: " + e.code); } }, true]]
+        : [["➕ যোগ করুন", async () => { try { await setDoc(doc(db,"friendRequests",reqId(me.uid,p.uid)), {from:me.uid, to:p.uid, fromName:myName, toName:p.name, status:"pending", createdAt:serverTimestamp()}); } catch(e) { alert("অনুরোধ যায়নি: " + e.code); } }]];
+    };
+    const sugg = people.filter(p => p.uid !== me.uid && !friends.has(p.uid) && !gotFrom.has(p.uid));
+    if (friendsView === "active") {
+      title("অ্যাকটিভ বন্ধু (" + bn(activeFr.length) + ")");
+      if (!activeFr.length) empty("এখন কোনো বন্ধু অনলাইনে নেই।");
+      activeFr.forEach(([u, n]) => wrap.appendChild(personCard(u, n || "বন্ধু", 0, [["💬 মেসেজ", () => openDm(u, n)]], null)));
+    } else if (friendsView === "mine") {
+      title("আপনার বন্ধু (" + bn(friends.size) + ")");
+      if (!friends.size) empty("এখনো কোনো বন্ধু নেই।");
+      friends.forEach((n, u) => wrap.appendChild(personCard(u, n || "বন্ধু", 0, [["💬 মেসেজ", () => openDm(u, n)]], null)));
+    } else if (friendsView === "suggest") {
+      title("যাদের চিনতে পারেন");
+      if (!sugg.length) empty("এখন কোনো সাজেশন নেই।");
+      sugg.forEach(p => wrap.appendChild(personCard(p.uid, p.name, 0, addBtn(p), null)));
+    } else {
+      if (pending.length) {
+        let see = null;
+        if (pending.length > 5) { see = mk("a", "fbMore", showAllReq ? "কম দেখুন" : "সব দেখুন"); see.href = "#"; see.onclick = ev => { ev.preventDefault(); showAllReq = !showAllReq; renderFriends(); }; }
+        title("ফ্রেন্ড রিকোয়েস্ট (" + bn(pending.length) + ")", see);
+        (showAllReq ? pending : pending.slice(0, 5)).forEach(r => wrap.appendChild(personCard(r.from, r.fromName || "সদস্য", tsMs(r.createdAt), [
+          ["কনফার্ম", async () => { try { await updateDoc(doc(db,"friendRequests",r.id), {status:"accepted"}); } catch(e) { alert("হয়নি: " + e.code); } }],
+          ["মুছুন", async () => { try { await deleteDoc(doc(db,"friendRequests",r.id)); } catch(e) { alert("হয়নি: " + e.code); } }, true]
+        ], mutualOf(r.from))));
+      } else { title("ফ্রেন্ড রিকোয়েস্ট"); empty("কোনো নতুন রিকোয়েস্ট নেই।"); }
+      title("যাদের চিনতে পারেন");
+      if (!sugg.length) empty("এখন কোনো সাজেশন নেই।");
+      sugg.forEach(p => wrap.appendChild(personCard(p.uid, p.name, 0, addBtn(p), null)));
+    }
+    pane.appendChild(wrap);
+    updateNotifBadge();
   }
+
+  // ================= 🔔 নোটিফিকেশন =================
+  let myPosts = [], cmtNotifs = [], unsubMyPosts = null;
+  const readJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "") ?? d; } catch (e) { return d; } };
+  let notifSeenAt = Number(localStorage.getItem("notifSeenAt") || 0);
+  let likeSeen = readJson("likeSeen", {});
+  function watchMyPosts() {
+    if (unsubMyPosts) return;
+    unsubMyPosts = onSnapshot(query(collection(db, "posts"), where("uid", "==", me.uid), limit(30)), sn => {
+      myPosts = sn.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+      updateNotifBadge(); if ($("notifPanel").classList.contains("active")) renderNotifs(true);
+    }, e => {});
+    loadCmtNotifs();
+  }
+  async function loadCmtNotifs() {
+    const top = [...myPosts].sort((a, b) => tsMs(b.createdAt) - tsMs(a.createdAt)).slice(0, 8), out = [];
+    await Promise.all(top.map(async p => {
+      try {
+        const sn = await getDocs(query(collection(db, "posts", p.id, "comments"), orderBy("createdAt", "desc"), limit(5)));
+        sn.forEach(d => { const c = d.data({ serverTimestamps: "estimate" }); if (c.uid !== me.uid) out.push({ id: d.id, post: p.id, name: c.name || "সদস্য", uid: c.uid, text: c.text || "", t: tsMs(c.createdAt) }); });
+      } catch (e) {}
+    }));
+    cmtNotifs = out.sort((a, b) => b.t - a.t);
+    updateNotifBadge(); if ($("notifPanel").classList.contains("active")) renderNotifs(true);
+  }
+  function nameOfUid(u) { const p = people.find(x => x.uid === u); return p ? p.name : "কেউ"; }
+  function buildNotifs() {
+    const items = [];
+    reqIn.filter(r => r.status === "pending").forEach(r => items.push({ k: "req" + r.id, t: tsMs(r.createdAt), uid: r.from, name: r.fromName || "সদস্য", icon: "👥", text: " আপনাকে ফ্রেন্ড রিকোয়েস্ট পাঠিয়েছেন।", unread: tsMs(r.createdAt) > notifSeenAt, actions: [
+      ["কনফার্ম", async () => { try { await updateDoc(doc(db,"friendRequests",r.id), {status:"accepted"}); } catch(e) { alert("হয়নি: " + e.code); } }],
+      ["মুছুন", async () => { try { await deleteDoc(doc(db,"friendRequests",r.id)); } catch(e) { alert("হয়নি: " + e.code); } }, true]] }));
+    reqOut.filter(r => r.status === "accepted").forEach(r => items.push({ k: "acc" + r.id, t: tsMs(r.updatedAt || r.createdAt), uid: r.to, name: r.toName || "বন্ধু", icon: "✅", text: " আপনার ফ্রেন্ড রিকোয়েস্ট গ্রহণ করেছেন।", unread: false, go: () => openProfile(r.to, r.toName) }));
+    dmChats.filter(c => c.unread).forEach(c => items.push({ k: "dm" + c.id, t: c.at, uid: c.fuid, name: c.fname, icon: "💬", text: " আপনাকে মেসেজ পাঠিয়েছেন: " + ((c.last && c.last.text) || ""), unread: true, go: () => openDm(c.fuid, c.fname) }));
+    myPosts.forEach(p => {
+      const likers = (p.likes || []).filter(u => u !== me.uid); if (!likers.length) return;
+      const names = likers.slice(0, 2).map(nameOfUid), extra = likers.length - names.length;
+      const who = names.join(", ") + (extra > 0 ? " এবং আরও " + bn(extra) + " জন" : "");
+      items.push({ k: "like" + p.id, t: tsMs(p.createdAt), uid: likers[0], name: who, icon: "👍", text: " আপনার পোস্টে লাইক করেছেন।", unread: likers.length > (likeSeen[p.id] || 0), go: () => openProfile(me.uid, myName), plainName: true });
+    });
+    cmtNotifs.forEach(c => items.push({ k: "cm" + c.id, t: c.t, uid: c.uid, name: c.name, icon: "💬", text: " আপনার পোস্টে কমেন্ট করেছেন: " + c.text.slice(0, 80), unread: c.t > notifSeenAt, go: () => openProfile(me.uid, myName) }));
+    return items.sort((a, b) => b.t - a.t);
+  }
+  function updateNotifBadge() {
+    if (!me) return;
+    const n = buildNotifs().filter(i => i.unread).length, b = $("notifBadge");
+    b.textContent = n > 99 ? "99+" : n; b.hidden = !n;
+  }
+  function renderNotifs(keepSeen) {
+    if (!me) return;
+    const pane = $("notifPanel"); pane.innerHTML = "";
+    const wrap = mk("div", "ntf"); wrap.appendChild(mk("div", "fpgTitle", "নোটিফিকেশন"));
+    const items = buildNotifs(), today0 = new Date().setHours(0, 0, 0, 0);
+    if (!items.length) wrap.appendChild(mk("div", "dmhint fpgEmpty", "এখনো কোনো নোটিফিকেশন নেই।"));
+    let last = "";
+    items.forEach(i => {
+      const grp = i.t >= today0 ? "আজ" : "আগে";
+      if (grp !== last) { wrap.appendChild(mk("div", "ntfGrp", grp)); last = grp; }
+      const row = mk("div", "ntfRow" + (i.unread ? " unread" : "")), avw = mk("div", "ntfAv");
+      const av = mkAvatar(i.plainName ? nameOfUid(i.uid) : i.name, i.uid); avw.append(av, mk("span", "ntfIc", i.icon));
+      const mid = mk("div", "ntfMid"), tx = mk("div", "ntfTx"); tx.append(mk("b", "", i.name), document.createTextNode(i.text));
+      mid.append(tx, mk("div", "ntfTime", i.t ? ago(i.t) + " আগে" : ""));
+      if (i.actions) { const b = mk("div", "rqBtns"); i.actions.forEach(([t, fn, gray]) => { const x = mk("button", "fbtn" + (gray ? " gray" : ""), t); x.onclick = fn; b.appendChild(x); }); mid.appendChild(b); }
+      row.append(avw, mid);
+      row.onclick = ev => { if (ev.target.closest && ev.target.closest("button")) return; if (i.go) i.go(); else openProfile(i.uid, i.name); };
+      wrap.appendChild(row);
+    });
+    pane.appendChild(wrap);
+    if (!keepSeen) markNotifsSeen();
+  }
+  function markNotifsSeen() {
+    notifSeenAt = Date.now(); localStorage.setItem("notifSeenAt", String(notifSeenAt));
+    myPosts.forEach(p => { likeSeen[p.id] = (p.likes || []).filter(u => u !== me.uid).length; });
+    try { localStorage.setItem("likeSeen", JSON.stringify(likeSeen)); } catch (e) {}
+    setTimeout(updateNotifBadge, 0);
+  }
+  function openNotifs() { renderNotifs(false); loadCmtNotifs(); }
   let profTok = 0;
   const PHONE_RE = /^[+0-9 \-]{6,20}$/;
   const seenViews = new Set(JSON.parse(localStorage.getItem("seenPosts") || "[]"));
