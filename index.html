@@ -443,12 +443,22 @@
       <input id="dmSearch" class="mSearch" placeholder="🔍 সার্চ করুন" autocomplete="off">
       <div id="dmPicker" style="display:none"></div>
       <div id="dmActive" class="mActiveRow"></div>
+      <div id="dmGroupRow" class="mRow" style="background:#f7f9fc;border-bottom:1px solid #e4e6eb">
+        <div class="mAv"><div class="avatar" style="background:#1877f2">👪</div></div>
+        <div class="mMid">
+          <div class="mName b">👪 গ্রুপ চ্যাট (City Group)</div>
+          <div id="dmGroupLast" class="mLast">সবার সাথে গ্রুপ চ্যাট</div>
+        </div>
+        <div class="mRight"><span>গ্রুপ</span></div>
+      </div>
       <div id="dmList"></div>
     </div>
     <div id="dmChatView" style="display:none">
       <div id="dmChatHead" class="mChatHead"></div>
       <div id="dmMessages"></div>
       <div id="dmBar">
+        <button id="dmPhotoBtn" type="button" title="ছবি" style="border:0;background:none;font-size:20px;padding:4px 6px;cursor:pointer">📷</button>
+        <input type="file" id="dmFile" accept="image/*" hidden>
         <input id="dmText" placeholder="মেসেজ লিখুন..." autocomplete="off">
         <button id="dmSend" type="button">পাঠান</button>
       </div>
@@ -505,6 +515,7 @@
     setPhoto($("myAvatar"), user.uid);
     await setDoc(doc(db, "members", user.uid), { name: myName }, { merge: true });
     if (!started) { started = true; startChat(); watchFeed(); watchFriends(); startDmList(); }
+    ensureMyE2EEKeys(user.uid).catch(() => {});
     if (isAdmin) watchMembers();
     beat();
     saveCurrentAccount();
@@ -518,9 +529,43 @@
   };
 
   // ---- মেসেজ ----
+  let groupChatMode = false;
+  let lastGroupSnap = null;
+
+  function renderGroupInto(targetEl) {
+    if (!targetEl || !lastGroupSnap) return;
+    targetEl.innerHTML = "";
+    lastGroupSnap.forEach((d) => {
+      const m = d.data({ serverTimestamps: "estimate" });
+      const line = document.createElement("div");
+      line.className = "mLine" + (m.uid === me.uid ? " me" : "");
+      const div = document.createElement("div");
+      div.className = "msg" + (m.uid === me.uid ? " me" : "");
+      const n = document.createElement("div");
+      n.className = "name";
+      n.textContent = m.name || "সদস্য";
+      div.appendChild(n);
+      if (m.text) { const t = document.createElement("div"); t.textContent = m.text; div.appendChild(t); }
+      if (m.image && m.image.startsWith("data:image/")) {
+        const img = document.createElement("img");
+        img.src = m.image;
+        img.onclick = () => { $("lightImg").src = m.image; $("lightbox").style.display = "flex"; };
+        div.appendChild(img);
+      }
+      if (m.createdAt?.toMillis) {
+        div.appendChild(mk("div", "mTime", fmtTime(m.createdAt.toMillis())));
+      }
+      if (m.uid !== me.uid) line.appendChild(mkAvatar(m.name || "সদস্য", m.uid));
+      line.appendChild(div);
+      targetEl.appendChild(line);
+    });
+    targetEl.scrollTop = targetEl.scrollHeight;
+  }
+
   function startChat() {
     const q = query(collection(db, "messages"), orderBy("createdAt"), limit(100));
     onSnapshot(q, (snap) => {
+      lastGroupSnap = snap;
       box.innerHTML = "";
       snap.forEach((d) => {
         const m = d.data({ serverTimestamps: "estimate" });
@@ -540,8 +585,41 @@
         box.appendChild(div);
       });
       box.scrollTop = box.scrollHeight;
+      if (groupChatMode && dmPanel.classList.contains("open")) {
+        renderGroupInto($("dmMessages"));
+      }
+      const docs = snap.docs;
+      if (docs.length && $("dmGroupLast")) {
+        const last = docs[docs.length - 1].data();
+        $("dmGroupLast").textContent = (last.name ? last.name + ": " : "") + (last.text || (last.image ? "📷 ছবি" : "গ্রুপ চ্যাট"));
+      }
     });
     watchPresence();
+  }
+
+  function openGroupInMessenger() {
+    if (!me) return;
+    if (dmUnsub) { dmUnsub(); dmUnsub = null; }
+    if (dmChatMetaUnsub) { dmChatMetaUnsub(); dmChatMetaUnsub = null; }
+    groupChatMode = true;
+    activeDmId = "__GROUP__";
+    activeFriendUid = null;
+    activeFriendName = "গ্রুপ চ্যাট (City Group)";
+    dmPanel.classList.add("open");
+    $("dmListView").style.display = "none";
+    $("dmChatView").style.display = "flex";
+    const h = $("dmChatHead"); h.innerHTML = "";
+    const back = mk("button", "mBack", "←");
+    back.onclick = () => {
+      groupChatMode = false;
+      activeDmId = null;
+      showDmList();
+    };
+    const nm = mk("div", "");
+    nm.style.flex = "1";
+    nm.append(mk("b", "", "👪 গ্রুপ চ্যাট (City Group)"), mk("small", "", "সব সদস্যের পাবলিক গ্রুপ চ্যাট"));
+    h.append(back, mkAvatar("গ্রুপ চ্যাট", "GROUP"), nm);
+    renderGroupInto($("dmMessages"));
   }
 
   // ---- সামাজিক নিউজফিড: পোস্ট, লাইক ও কমেন্ট ----
@@ -1089,7 +1167,7 @@
   $("menuBtn").onclick = ev => { ev.stopPropagation(); $("menuPop").hidden = !$("menuPop").hidden; };
   $("menuPop").onclick = () => { $("menuPop").hidden = true; };
   document.addEventListener("click", ev => { const m = $("menuPop"); if (!m.hidden && ev.target.closest && !ev.target.closest("#menuBtn")) m.hidden = true; });
-  $("groupBtn").onclick = () => switchTab("chat");
+  $("groupBtn").onclick = () => { if (!me) return; openGroupInMessenger(); };
   $("profileBtn").onclick = () => { if (me) switchTab("profile"); };
   $("gameNav").onclick = () => { if (me) $("gameBtn").click(); };
   $("myAvWrap").onclick = () => { if (me) switchTab("profile"); };
@@ -1629,7 +1707,8 @@
     renderDmList();
   }
   $("dmBtn").onclick = () => { if (!me) return; dmPanel.classList.add("open"); showDmList(); };
-  $("dmClose").onclick = () => { dmPanel.classList.remove("open"); $("dmPicker").style.display = "none"; showDmList(); };
+  $("dmClose").onclick = () => { groupChatMode = false; dmPanel.classList.remove("open"); $("dmPicker").style.display = "none"; showDmList(); };
+  $("dmGroupRow").onclick = () => openGroupInMessenger();
   $("dmSearch").oninput = renderDmList;
   $("dmNew").onclick = () => {
     const pk2 = $("dmPicker");
@@ -1639,52 +1718,263 @@
     if (!fr.size) pk2.appendChild(mk("div", "dmhint", "আগে বন্ধু ট্যাব থেকে বন্ধু যোগ করো।")).style.padding = "10px 14px";
     fr.forEach((name, uid) => { const r = mk("div", "mRow"); r.append(avWrap(name, uid, true), mk("div", "mName", name)); r.onclick = () => { pk2.style.display = "none"; openDm(uid, name); }; pk2.appendChild(r); });
   };
+  // ---- 🔒 End-to-End Encryption (ECDH + AES-GCM) & Disappearing Messages ----
+  const e2eeSharedCache = new Map();
+  const e2eePubCache = new Map();
+  const DISAPPEAR_MS = 24 * 60 * 60 * 1000;
+
+  function b64FromBytes(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function bytesFromB64(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function ensureMyE2EEKeys(uid) {
+    if (!uid || !window.crypto?.subtle) return null;
+    const storeKey = "e2ee_kp_" + uid;
+    let kpJwk = null;
+    try { kpJwk = JSON.parse(localStorage.getItem(storeKey) || "null"); } catch (e) {}
+
+    let privateKey = null, publicKey = null, pubJwk = null;
+    if (kpJwk && kpJwk.priv && kpJwk.pub) {
+      try {
+        privateKey = await crypto.subtle.importKey("jwk", kpJwk.priv, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+        publicKey = await crypto.subtle.importKey("jwk", kpJwk.pub, { name: "ECDH", namedCurve: "P-256" }, true, []);
+        pubJwk = kpJwk.pub;
+      } catch (e) { privateKey = null; }
+    }
+
+    if (!privateKey || !publicKey) {
+      const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+      pubJwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+      const privJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+      try { localStorage.setItem(storeKey, JSON.stringify({ pub: pubJwk, priv: privJwk })); } catch (e) {}
+      privateKey = pair.privateKey;
+      publicKey = pair.publicKey;
+    }
+
+    const pubStr = JSON.stringify(pubJwk);
+    const mem = await getMember(uid);
+    if (mem.e2eePub !== pubStr) {
+      await saveMember({ e2eePub: pubStr });
+      memCache.set(uid, { at: Date.now(), data: { ...mem, e2eePub: pubStr } });
+    }
+    e2eePubCache.set(uid, pubJwk);
+    return { privateKey, publicKey, pubJwk };
+  }
+
+  async function getPeerPubKey(fuid) {
+    if (e2eePubCache.has(fuid)) return e2eePubCache.get(fuid);
+    const mem = await getMember(fuid, true);
+    if (!mem?.e2eePub) return null;
+    try {
+      const jwk = JSON.parse(mem.e2eePub);
+      e2eePubCache.set(fuid, jwk);
+      return jwk;
+    } catch (e) { return null; }
+  }
+
+  async function getSharedAesKey(fuid) {
+    if (!me || !fuid) return null;
+    const cacheId = me.uid + "_" + fuid;
+    if (e2eeSharedCache.has(cacheId)) return e2eeSharedCache.get(cacheId);
+    const mine = await ensureMyE2EEKeys(me.uid);
+    const peerJwk = await getPeerPubKey(fuid);
+    if (!mine || !peerJwk) return null;
+
+    const peerKey = await crypto.subtle.importKey("jwk", peerJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: "ECDH", public: peerKey },
+      mine.privateKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+    e2eeSharedCache.set(cacheId, aesKey);
+    return aesKey;
+  }
+
+  async function encryptDmText(fuid, plainText) {
+    const key = await getSharedAesKey(fuid);
+    if (!key) return null;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(plainText);
+    const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+    return { v: 1, iv: b64FromBytes(iv), ct: b64FromBytes(cipherBuf) };
+  }
+
+  async function decryptDmText(fuid, encObj) {
+    if (!encObj || !encObj.iv || !encObj.ct) return null;
+    const key = await getSharedAesKey(fuid);
+    if (!key) return null;
+    try {
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: bytesFromB64(encObj.iv) },
+        key,
+        bytesFromB64(encObj.ct)
+      );
+      return new TextDecoder().decode(plainBuf);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let dmDisappearOn = false;
+  let dmChatMetaUnsub = null;
+
   function markSeen() {
     if (!activeDmId) return;
     setDoc(doc(db, "privateChats", activeDmId), { members: [me.uid, activeFriendUid].sort(), seen: { [me.uid]: serverTimestamp() } }, { merge: true }).catch(() => {});
   }
+
   function openDm(fuid, fname) {
     if (!me || fuid === me.uid) return;
     dmPanel.classList.add("open");
     activeFriendUid = fuid; activeFriendName = fname || "বন্ধু"; activeDmId = [me.uid, fuid].sort().join("_");
     $("dmListView").style.display = "none"; $("dmChatView").style.display = "flex";
     const h = $("dmChatHead"); h.innerHTML = "";
-    const back = mk("button", "mBack", "←"); back.onclick = showDmList;
-    const nm = mk("div", ""); nm.append(mk("b", "", activeFriendName), mk("small", "", isOnline(fuid) ? "🟢 অ্যাকটিভ" : "অফলাইন"));
-    h.append(back, avWrap(activeFriendName, fuid, true), nm);
+    const back = mk("button", "mBack", "←"); back.onclick = () => {
+      if (dmChatMetaUnsub) { dmChatMetaUnsub(); dmChatMetaUnsub = null; }
+      showDmList();
+    };
+    const nm = mk("div", "");
+    nm.style.flex = "1";
+    const subEl = mk("small", "", (isOnline(fuid) ? "🟢 অ্যাকটিভ" : "অফলাইন") + " · 🔒 E2EE");
+    nm.append(mk("b", "", activeFriendName), subEl);
+
+    const disBtn = mk("button", "mIcon", "⏱️");
+    disBtn.title = "Disappearing Messages (২৪ ঘণ্টা)";
+    disBtn.onclick = async () => {
+      try {
+        await setDoc(doc(db, "privateChats", activeDmId), {
+          members: [me.uid, activeFriendUid].sort(),
+          disappear24h: !dmDisappearOn
+        }, { merge: true });
+      } catch (e) { alert("সেটিংস বদলানো যায়নি: " + e.code); }
+    };
+    h.append(back, avWrap(activeFriendName, fuid, true), nm, disBtn);
+
     $("dmMessages").innerHTML = "";
     if (dmUnsub) dmUnsub();
+    if (dmChatMetaUnsub) dmChatMetaUnsub();
     const myId = activeDmId;
-    dmUnsub = onSnapshot(query(collection(db, "privateChats", myId, "messages"), orderBy("createdAt"), limit(200)), snap => {
+
+    ensureMyE2EEKeys(me.uid).catch(() => {});
+
+    dmChatMetaUnsub = onSnapshot(doc(db, "privateChats", myId), snap => {
+      if (myId !== activeDmId) return;
+      dmDisappearOn = !!(snap.exists() && snap.data().disappear24h);
+      disBtn.style.background = dmDisappearOn ? "#d2e3fc" : "#e4e6eb";
+      subEl.textContent = (isOnline(fuid) ? "🟢 অ্যাকটিভ" : "অফলাইন") + " · 🔒 E2EE" + (dmDisappearOn ? " · ⏱️ ২৪ঘ" : "");
+    }, () => {});
+
+    dmUnsub = onSnapshot(query(collection(db, "privateChats", myId, "messages"), orderBy("createdAt"), limit(200)), async snap => {
       if (myId !== activeDmId) return;
       const area = $("dmMessages"); area.innerHTML = ""; let lastFromOther = false;
-      snap.forEach(d => {
-        const m = d.data({ serverTimestamps: "estimate" }), mine = m.uid === me.uid; lastFromOther = !mine;
+      const banner = mk("div", "dmhint center", "🔒 মেসেজগুলো End-to-End Encrypted। শুধুমাত্র আপনারা দুজনই এগুলো পড়তে পারবেন।" + (dmDisappearOn ? "\n⏱️ Disappearing messages চালু আছে (২৪ ঘণ্টা পর মুছে যাবে)।" : ""));
+      banner.style.padding = "8px 12px";
+      banner.style.whiteSpace = "pre-line";
+      area.appendChild(banner);
+
+      const now = Date.now();
+      for (const d of snap.docs) {
+        const m = d.data({ serverTimestamps: "estimate" });
+        const createdMs = m.createdAt?.toMillis ? m.createdAt.toMillis() : now;
+        if (m.expiresAt && now > m.expiresAt) {
+          deleteDoc(doc(db, "privateChats", myId, "messages", d.id)).catch(() => {});
+          continue;
+        }
+        const mine = m.uid === me.uid; lastFromOther = !mine;
         const line = mk("div", "mLine" + (mine ? " me" : "")), div = mk("div", "msg" + (mine ? " me" : ""));
-        div.appendChild(mk("div", "", m.text || ""));
-        if (m.createdAt?.toMillis) div.appendChild(mk("div", "mTime", fmtTime(m.createdAt.toMillis())));
+        let shownText = m.text || "";
+        if (m.enc) {
+          const dec = await decryptDmText(fuid, m.enc);
+          shownText = dec !== null ? dec : "🔒 এনক্রিপ্টেড মেসেজ (কী অনুপস্থিত বা নতুন ডিভাইস)";
+        }
+        div.appendChild(mk("div", "", shownText));
+        if (m.createdAt?.toMillis) {
+          div.appendChild(mk("div", "mTime", fmtTime(createdMs) + (m.expiresAt ? " · ⏱️" : "")));
+        }
         if (!mine) line.appendChild(mkAvatar(activeFriendName, fuid));
         line.appendChild(div); area.appendChild(line);
-      });
+      }
       area.scrollTop = area.scrollHeight;
       if (lastFromOther) markSeen();
     }, err => { $("dmMessages").textContent = "চ্যাট পড়া যাচ্ছে না: " + err.code; });
   }
-  async function sendDm() {
+
+  async function sendDm(imageData = "") {
     const text = $("dmText").value.trim();
-    if (!text || !activeDmId || !activeFriendUid) return;
+    if ((!text && !imageData) || !activeDmId) return;
+    if (groupChatMode || activeDmId === "__GROUP__") {
+      if (imageData && imageData.length > 165000) {
+        alert("ছবির আকার বেশি। ছোট ছবি দিন।");
+        return;
+      }
+      const payload = { uid: me.uid, name: myName, text, createdAt: serverTimestamp() };
+      if (imageData) payload.image = imageData;
+      try {
+        await addDoc(collection(db, "messages"), payload);
+        if (!imageData) $("dmText").value = "";
+      } catch (e) { alert("মেসেজ যায়নি: " + e.code); }
+      return;
+    }
+    if (!activeFriendUid || imageData) return;
     try {
+      const enc = await encryptDmText(activeFriendUid, text);
+      if (!enc) {
+        alert("বন্ধুর এনক্রিপশন কী এখনও প্রস্তুত হয়নি। বন্ধু একবার অ্যাপ/চ্যাট ওপেন করলে চ্যাট এনক্রিপ্টেড হবে।");
+        return;
+      }
+      const msgData = {
+        uid: me.uid,
+        name: myName,
+        enc,
+        createdAt: serverTimestamp()
+      };
+      if (dmDisappearOn) msgData.expiresAt = Date.now() + DISAPPEAR_MS;
+
       await setDoc(doc(db, "privateChats", activeDmId), {
         members: [me.uid, activeFriendUid].sort(),
         names: { [me.uid]: myName, [activeFriendUid]: activeFriendName },
-        last: { text: text.slice(0, 80), uid: me.uid }, lastAt: serverTimestamp(), seen: { [me.uid]: serverTimestamp() }
+        last: { text: "🔒 এনক্রিপ্টেড মেসেজ", uid: me.uid },
+        lastAt: serverTimestamp(),
+        seen: { [me.uid]: serverTimestamp() }
       }, { merge: true });
-      await addDoc(collection(db, "privateChats", activeDmId, "messages"), { uid: me.uid, name: myName, text, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "privateChats", activeDmId, "messages"), msgData);
       $("dmText").value = "";
     } catch (e) { alert("মেসেজ যায়নি: " + e.code); }
   }
   $("dmSend").onclick = sendDm;
   $("dmText").addEventListener("keydown", e => { if (e.key === "Enter") sendDm(); });
+  $("dmPhotoBtn").onclick = () => {
+    if (!groupChatMode) { alert("গ্রুপ চ্যাটে ছবি পাঠানো যাবে।"); return; }
+    $("dmFile").click();
+  };
+  $("dmFile").onchange = (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f || !groupChatMode) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const data = compressImageDataUrl(img, 480, 0.38);
+        if (data.length > 165000) { alert("ছবিটি বড়। ছোট ছবি দিন।"); return; }
+        sendDm(data);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
 
   // =========================================================
   // 🎮 গেম হাব: টিক-ট্যাক-টো, লুডু এবং Disc Pool (ক্যারাম)
