@@ -46,6 +46,26 @@
   #dmSend,#dmOpen { border:0; border-radius:18px; padding:9px 13px; color:#fff; background:#176b45; cursor: pointer; }
   .dmhint { color:#667; font-size:12px; }
 
+
+  /* 💬 চ্যাট ইনফো (ⓘ) ও টাইপিং ইন্ডিকেটর */
+  .mTypingBar { display: none; padding: 5px 14px; font-size: 12px; color: #1877f2; background: #f0f5ff; border-top: 1px solid #dce8ff; font-weight: 600; align-items: center; gap: 6px; }
+  .mTypingBar.show { display: flex; }
+  .mSeenTag { font-size: 10px; color: #1877f2; margin-top: 2px; text-align: right; font-weight: 600; }
+  .mInfoOverlay { display: none; position: absolute; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 25; justify-content: flex-end; flex-direction: column; }
+  .mInfoOverlay.open { display: flex; }
+  .mInfoSheet { background: #fff; border-radius: 18px 18px 0 0; max-height: 82%; overflow-y: auto; padding: 14px 16px 22px; box-shadow: 0 -8px 28px rgba(0,0,0,.18); }
+  .mInfoHead { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eceef2; padding-bottom: 10px; margin-bottom: 12px; }
+  .mInfoProfile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 0 14px; border-bottom: 1px solid #f0f2f5; margin-bottom: 12px; }
+  .mInfoProfile b { font-size: 16px; margin-top: 8px; color: #111827; }
+  .mInfoProfile small { color: #6b7280; font-size: 12px; margin-top: 2px; }
+  .mSettingSecTitle { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin: 10px 0 6px; }
+  .mSettingRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 8px; background: #fafafa; }
+  .mSettingTitle { font-size: 14px; font-weight: 600; color: #111827; }
+  .mSettingDesc { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .mToggleBtn { border: 0; border-radius: 999px; padding: 6px 13px; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .mToggleBtn.on { background: #1877f2; color: #fff; }
+  .mToggleBtn.off { background: #e5e7eb; color: #374151; }
+
   /* গেম প্যানেল */
   #gamePanel { display: none; position: absolute; inset: 0; background: #fff; z-index: 5; flex-direction: column; }
   #gamePanel.open { display: flex; }
@@ -456,6 +476,7 @@
     <div id="dmChatView" style="display:none">
       <div id="dmChatHead" class="mChatHead"></div>
       <div id="dmMessages"></div>
+      <div id="dmTypingBar" class="mTypingBar">✍️ <span id="dmTypingText">লিখছেন...</span></div>
       <div id="dmBar">
         <button id="dmPhotoBtn" type="button" title="ছবি" style="border:0;background:none;font-size:20px;padding:4px 6px;cursor:pointer">📷</button>
         <input type="file" id="dmFile" accept="image/*" hidden>
@@ -1879,20 +1900,189 @@
   }
 
   let dmDisappearOn = false;
+  let dmReadReceiptsOn = true;
+  let dmTypingIndicatorOn = true;
+  let dmFriendSeenMs = 0;
   let dmChatMetaUnsub = null;
+  let dmTypingTimer = null;
+  let dmLastTypingSent = 0;
+  let dmInfoOverlayEl = null;
+
+  function clearTypingState(chatId) {
+    if (dmTypingTimer) { clearTimeout(dmTypingTimer); dmTypingTimer = null; }
+    if (!chatId || !me) return;
+    setDoc(doc(db, "privateChats", chatId), {
+      typing: { [me.uid]: null }
+    }, { merge: true }).catch(() => {});
+  }
+
+  function pulseTypingState() {
+    if (!me || !activeDmId || !activeFriendUid || groupChatMode || activeDmId === "__GROUP__") return;
+    if (!dmTypingIndicatorOn) return;
+    const now = Date.now();
+    if (now - dmLastTypingSent > 1200) {
+      dmLastTypingSent = now;
+      setDoc(doc(db, "privateChats", activeDmId), {
+        members: [me.uid, activeFriendUid].sort(),
+        typing: { [me.uid]: serverTimestamp() }
+      }, { merge: true }).catch(() => {});
+    }
+    if (dmTypingTimer) clearTimeout(dmTypingTimer);
+    const targetChatId = activeDmId;
+    dmTypingTimer = setTimeout(() => {
+      clearTypingState(targetChatId);
+    }, 2000);
+  }
+
+  function updateTypingBanner(rawTyping) {
+    const bar = $("dmTypingBar");
+    const txt = $("dmTypingText");
+    if (!bar || !txt) return;
+    if (!dmTypingIndicatorOn || !activeFriendUid || groupChatMode || activeDmId === "__GROUP__") {
+      bar.classList.remove("show");
+      return;
+    }
+    const fVal = rawTyping?.[activeFriendUid];
+    const fMs = fVal?.toMillis ? fVal.toMillis() : (typeof fVal === "number" ? fVal : 0);
+    if (fMs && Date.now() - fMs < 3500) {
+      txt.textContent = (activeFriendName || "বন্ধু") + " লিখছেন...";
+      bar.classList.add("show");
+    } else {
+      bar.classList.remove("show");
+    }
+  }
 
   function markSeen() {
-    if (!activeDmId) return;
-    setDoc(doc(db, "privateChats", activeDmId), { members: [me.uid, activeFriendUid].sort(), seen: { [me.uid]: serverTimestamp() } }, { merge: true }).catch(() => {});
+    if (!activeDmId || !activeFriendUid || !me) return;
+    if (!dmReadReceiptsOn) return;
+    setDoc(doc(db, "privateChats", activeDmId), {
+      members: [me.uid, activeFriendUid].sort(),
+      seen: { [me.uid]: serverTimestamp() }
+    }, { merge: true }).catch(() => {});
+  }
+
+  function ensureDmInfoSheet() {
+    if (dmInfoOverlayEl) return dmInfoOverlayEl;
+    const overlay = mk("div", "mInfoOverlay");
+    overlay.id = "dmInfoOverlay";
+    overlay.onclick = (e) => { if (e.target === overlay) closeDmInfoSheet(); };
+    const sheet = mk("div", "mInfoSheet");
+    sheet.id = "dmInfoSheet";
+    overlay.appendChild(sheet);
+    $("dmChatView").appendChild(overlay);
+    dmInfoOverlayEl = overlay;
+    return overlay;
+  }
+
+  function closeDmInfoSheet() {
+    if (dmInfoOverlayEl) dmInfoOverlayEl.classList.remove("open");
+  }
+
+  function renderDmInfoSheet() {
+    const overlay = ensureDmInfoSheet();
+    const sheet = $("dmInfoSheet");
+    sheet.innerHTML = "";
+
+    const head = mk("div", "mInfoHead");
+    head.append(
+      mk("b", "", "চ্যাট ইনফো ও সুপার সেটিংস"),
+      (() => {
+        const b = mk("button", "mIcon", "✕");
+        b.type = "button";
+        b.onclick = closeDmInfoSheet;
+        return b;
+      })()
+    );
+
+    const prof = mk("div", "mInfoProfile");
+    const bigAv = mkAvatar(activeFriendName, activeFriendUid);
+    bigAv.style.width = "60px";
+    bigAv.style.height = "60px";
+    bigAv.style.fontSize = "24px";
+    prof.append(
+      bigAv,
+      mk("b", "", activeFriendName || "বন্ধু"),
+      mk("small", "", (isOnline(activeFriendUid) ? "🟢 এখন অ্যাকটিভ" : "অফলাইন") + " · 🔒 End-to-End Encrypted")
+    );
+
+    const secTitle = mk("div", "mSettingSecTitle", "Privacy & Super Settings");
+
+    const makeToggleRow = (title, desc, isOn, onToggle) => {
+      const row = mk("div", "mSettingRow");
+      const left = mk("div", "");
+      left.append(mk("div", "mSettingTitle", title), mk("div", "mSettingDesc", desc));
+      const btn = mk("button", "mToggleBtn " + (isOn ? "on" : "off"), isOn ? "ON" : "OFF");
+      btn.type = "button";
+      btn.onclick = onToggle;
+      row.append(left, btn);
+      return row;
+    };
+
+    const readReceiptRow = makeToggleRow(
+      "👁️ Read receipts",
+      "মেসেজ দেখা হলে ✓ দেখা হয়েছে স্ট্যাটাস দেখায় ও আপডেট করে",
+      dmReadReceiptsOn,
+      async () => {
+        try {
+          await setDoc(doc(db, "privateChats", activeDmId), {
+            members: [me.uid, activeFriendUid].sort(),
+            readReceipts: !dmReadReceiptsOn
+          }, { merge: true });
+        } catch (e) { alert("Read receipts সেটিংস বদলানো যায়নি: " + e.code); }
+      }
+    );
+
+    const typingRow = makeToggleRow(
+      "✍️ Typing indicator",
+      "কেউ মেসেজ লিখলে রিয়েল-টাইমে 'লিখছেন...' দেখায়",
+      dmTypingIndicatorOn,
+      async () => {
+        const nextVal = !dmTypingIndicatorOn;
+        try {
+          await setDoc(doc(db, "privateChats", activeDmId), {
+            members: [me.uid, activeFriendUid].sort(),
+            typingIndicator: nextVal,
+            ...(nextVal ? {} : { typing: { [me.uid]: null } })
+          }, { merge: true });
+        } catch (e) { alert("Typing indicator সেটিংস বদলানো যায়নি: " + e.code); }
+      }
+    );
+
+    const disappearRow = makeToggleRow(
+      "⏱️ Disappearing messages (২৪ ঘণ্টা)",
+      "নতুন মেসেজ ২৪ ঘণ্টা পর স্বয়ংক্রিয়ভাবে মুছে যাবে",
+      dmDisappearOn,
+      async () => {
+        try {
+          await setDoc(doc(db, "privateChats", activeDmId), {
+            members: [me.uid, activeFriendUid].sort(),
+            disappear24h: !dmDisappearOn
+          }, { merge: true });
+        } catch (e) { alert("Disappearing সেটিংস বদলানো যায়নি: " + e.code); }
+      }
+    );
+
+    const e2eeBox = mk("div", "mSettingRow");
+    const e2eeLeft = mk("div", "");
+    e2eeLeft.append(
+      mk("div", "mSettingTitle", "🔒 End-to-end encryption"),
+      mk("div", "mSettingDesc", "এই প্রাইভেট চ্যাটের মেসেজ ECDH + AES-GCM দিয়ে এনক্রিপ্টেড")
+    );
+    e2eeBox.append(e2eeLeft, mk("span", "gbadge", "Active"));
+
+    sheet.append(head, prof, secTitle, readReceiptRow, typingRow, disappearRow, e2eeBox);
   }
 
   function openDm(fuid, fname) {
     if (!me || fuid === me.uid) return;
     dmPanel.classList.add("open");
     activeFriendUid = fuid; activeFriendName = fname || "বন্ধু"; activeDmId = [me.uid, fuid].sort().join("_");
+    dmFriendSeenMs = 0;
     $("dmListView").style.display = "none"; $("dmChatView").style.display = "flex";
     const h = $("dmChatHead"); h.innerHTML = "";
     const back = mk("button", "mBack", "←"); back.onclick = () => {
+      clearTypingState(myId);
+      closeDmInfoSheet();
       if (dmChatMetaUnsub) { dmChatMetaUnsub(); dmChatMetaUnsub = null; }
       showDmList();
     };
@@ -1901,49 +2091,49 @@
     const subEl = mk("small", "", (isOnline(fuid) ? "🟢 অ্যাকটিভ" : "অফলাইন") + " · 🔒 E2EE");
     nm.append(mk("b", "", activeFriendName), subEl);
 
-    const disBtn = mk("button", "mIcon", "⏱️");
-    disBtn.title = "Disappearing Messages (২৪ ঘণ্টা)";
-    disBtn.onclick = async () => {
-      try {
-        await setDoc(doc(db, "privateChats", activeDmId), {
-          members: [me.uid, activeFriendUid].sort(),
-          disappear24h: !dmDisappearOn
-        }, { merge: true });
-      } catch (e) { alert("সেটিংস বদলানো যায়নি: " + e.code); }
+    const infoBtn = mk("button", "mIcon", "ⓘ");
+    infoBtn.type = "button";
+    infoBtn.title = "Chat Info & Super Settings";
+    infoBtn.style.fontWeight = "700";
+    infoBtn.onclick = () => {
+      renderDmInfoSheet();
+      ensureDmInfoSheet().classList.add("open");
     };
-    h.append(back, avWrap(activeFriendName, fuid, true), nm, disBtn);
+    h.append(back, avWrap(activeFriendName, fuid, true), nm, infoBtn);
 
     $("dmMessages").innerHTML = "";
+    $("dmTypingBar").classList.remove("show");
     if (dmUnsub) dmUnsub();
     if (dmChatMetaUnsub) dmChatMetaUnsub();
     const myId = activeDmId;
+    let latestSnapDocs = [];
 
     ensureMyE2EEKeys(me.uid).catch(() => {});
 
-    dmChatMetaUnsub = onSnapshot(doc(db, "privateChats", myId), snap => {
-      if (myId !== activeDmId) return;
-      dmDisappearOn = !!(snap.exists() && snap.data().disappear24h);
-      disBtn.style.background = dmDisappearOn ? "#d2e3fc" : "#e4e6eb";
-      subEl.textContent = (isOnline(fuid) ? "🟢 অ্যাকটিভ" : "অফলাইন") + " · 🔒 E2EE" + (dmDisappearOn ? " · ⏱️ ২৪ঘ" : "");
-    }, () => {});
-
-    dmUnsub = onSnapshot(query(collection(db, "privateChats", myId, "messages"), orderBy("createdAt"), limit(200)), async snap => {
+    const renderDmMessagesList = async (docs) => {
       if (myId !== activeDmId) return;
       const area = $("dmMessages"); area.innerHTML = ""; let lastFromOther = false;
-      const banner = mk("div", "dmhint center", "🔒 মেসেজগুলো End-to-End Encrypted। শুধুমাত্র আপনারা দুজনই এগুলো পড়তে পারবেন।" + (dmDisappearOn ? "\n⏱️ Disappearing messages চালু আছে (২৪ ঘণ্টা পর মুছে যাবে)।" : ""));
+      const statusParts = ["🔒 E2EE"];
+      if (dmDisappearOn) statusParts.push("⏱️ ২৪ঘ");
+      if (dmReadReceiptsOn) statusParts.push("👁️ Seen");
+      if (dmTypingIndicatorOn) statusParts.push("✍️ Typing");
+      const banner = mk("div", "dmhint center", "🔒 মেসেজগুলো End-to-End Encrypted। শুধুমাত্র আপনারা দুজনই এগুলো পড়তে পারবেন।\n" + statusParts.join(" · ") + (dmDisappearOn ? " · ২৪ ঘণ্টা পর মেসেজ মুছে যাবে।" : ""));
       banner.style.padding = "8px 12px";
       banner.style.whiteSpace = "pre-line";
       area.appendChild(banner);
 
       const now = Date.now();
-      for (const d of snap.docs) {
+      let lastMineEl = null;
+      let lastMineCreatedMs = 0;
+
+      for (const d of docs) {
         const m = d.data({ serverTimestamps: "estimate" });
         const createdMs = m.createdAt?.toMillis ? m.createdAt.toMillis() : now;
         if (m.expiresAt && now > m.expiresAt) {
           deleteDoc(doc(db, "privateChats", myId, "messages", d.id)).catch(() => {});
           continue;
         }
-        const mine = m.uid === me.uid; lastFromOther = !mine;
+        const mine = m.uid === me.uid; if (!mine) lastFromOther = true;
         const line = mk("div", "mLine" + (mine ? " me" : "")), div = mk("div", "msg" + (mine ? " me" : ""));
         let shownText = m.text || "";
         if (m.enc) {
@@ -1954,11 +2144,49 @@
         if (m.createdAt?.toMillis) {
           div.appendChild(mk("div", "mTime", fmtTime(createdMs) + (m.expiresAt ? " · ⏱️" : "")));
         }
-        if (!mine) line.appendChild(mkAvatar(activeFriendName, fuid));
+        if (mine) {
+          lastMineEl = div;
+          lastMineCreatedMs = createdMs;
+        } else {
+          line.appendChild(mkAvatar(activeFriendName, fuid));
+        }
         line.appendChild(div); area.appendChild(line);
       }
+
+      if (dmReadReceiptsOn && lastMineEl && dmFriendSeenMs && dmFriendSeenMs >= lastMineCreatedMs) {
+        const seenTag = mk("div", "mSeenTag", "✓ দেখা হয়েছে");
+        lastMineEl.appendChild(seenTag);
+      }
+
       area.scrollTop = area.scrollHeight;
-      if (lastFromOther) markSeen();
+      if (lastFromOther && dmReadReceiptsOn) markSeen();
+    };
+
+    dmChatMetaUnsub = onSnapshot(doc(db, "privateChats", myId), snap => {
+      if (myId !== activeDmId) return;
+      const g = snap.exists() ? snap.data({ serverTimestamps: "estimate" }) : {};
+      dmDisappearOn = !!g.disappear24h;
+      dmReadReceiptsOn = g.readReceipts !== false;
+      dmTypingIndicatorOn = g.typingIndicator !== false;
+      const seenVal = g.seen?.[fuid];
+      dmFriendSeenMs = seenVal?.toMillis ? seenVal.toMillis() : (typeof seenVal === "number" ? seenVal : 0);
+
+      const badges = [(isOnline(fuid) ? "🟢 অ্যাকটিভ" : "অফলাইন"), "🔒 E2EE"];
+      if (dmDisappearOn) badges.push("⏱️ ২৪ঘ");
+      subEl.textContent = badges.join(" · ");
+      updateTypingBanner(g.typing || {});
+      if (dmInfoOverlayEl && dmInfoOverlayEl.classList.contains("open")) {
+        renderDmInfoSheet();
+      }
+      if (latestSnapDocs.length) {
+        renderDmMessagesList(latestSnapDocs);
+      }
+    }, () => {});
+
+    dmUnsub = onSnapshot(query(collection(db, "privateChats", myId, "messages"), orderBy("createdAt"), limit(200)), async snap => {
+      if (myId !== activeDmId) return;
+      latestSnapDocs = snap.docs;
+      await renderDmMessagesList(latestSnapDocs);
     }, err => { $("dmMessages").textContent = "চ্যাট পড়া যাচ্ছে না: " + err.code; });
   }
 
@@ -1998,12 +2226,15 @@
         names: { [me.uid]: myName, [activeFriendUid]: activeFriendName },
         last: { text: "🔒 এনক্রিপ্টেড মেসেজ", uid: me.uid },
         lastAt: serverTimestamp(),
-        seen: { [me.uid]: serverTimestamp() }
+        typing: { [me.uid]: null },
+        ...(dmReadReceiptsOn ? { seen: { [me.uid]: serverTimestamp() } } : {})
       }, { merge: true });
       await addDoc(collection(db, "privateChats", activeDmId, "messages"), msgData);
       $("dmText").value = "";
+      if (dmTypingTimer) { clearTimeout(dmTypingTimer); dmTypingTimer = null; }
     } catch (e) { alert("মেসেজ যায়নি: " + e.code); }
   }
+  $("dmText").addEventListener("input", pulseTypingState);
   $("dmSend").onclick = sendDm;
   $("dmText").addEventListener("keydown", e => { if (e.key === "Enter") sendDm(); });
   $("dmPhotoBtn").onclick = () => {
