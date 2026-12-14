@@ -469,6 +469,30 @@
     #authGate .vRun,#authGate .vGround,.vBob,.vThighA,.vThighB,.vShinA,.vShinB,.vArmB,.vFlag,.vDust1,.vDust2,.vDust3{animation:none!important}
     #authGate .vRun{left:50%;margin-left:-44px}
   }
+
+  /* ===== পোল / ক্যাটাগরি / জরুরি সেবা ===== */
+  .cBarActions{flex-wrap:wrap;justify-content:flex-end}
+  #postCat{padding:7px 8px;border:1px solid #d0d3d8;border-radius:10px;background:#fff;color:#1c1e21;font-size:14px}
+  #pollToggle{padding:7px 10px;border:1px solid #d0d3d8;border-radius:10px;background:#f0f2f5;color:#1c1e21;font-size:14px;cursor:pointer}
+  #pollToggle.on{background:#e7f3ff;border-color:#1877f2;color:#1877f2}
+  .pollBuilder{display:none;padding:8px 10px 0}
+  .pollBuilder input{width:100%;box-sizing:border-box;padding:9px 11px;margin-bottom:6px;border:1px solid #d0d3d8;border-radius:10px;font-size:15px;background:#fff;color:#1c1e21}
+  .pollBuilder button{padding:6px 12px;border:0;border-radius:10px;background:#e4e6eb;color:#1c1e21;font-size:13px;cursor:pointer}
+  .catBar{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+  .catBar::-webkit-scrollbar{display:none}
+  .catPill{flex:none;padding:6px 14px;border-radius:20px;border:1px solid #d0d3d8;background:#fff;color:#1c1e21;font-size:13px;cursor:pointer;white-space:nowrap}
+  .catPill.active{background:#1877f2;border-color:#1877f2;color:#fff}
+  .catTag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;font-size:11px;background:#e4e6eb;color:#444;vertical-align:middle}
+  .catTag.ann{background:#006a4e;color:#fff}
+  .catTag.help{background:#fff3cd;color:#7a5b00}
+  .postCard.annCard{border-left:4px solid #006a4e}
+  .pollBox{margin:6px 12px 8px;display:flex;flex-direction:column;gap:6px}
+  .pollOpt{position:relative;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #d0d3d8;border-radius:10px;overflow:hidden;cursor:pointer;font-size:15px;background:#fff;color:#1c1e21}
+  .pollOpt .pf{position:absolute;left:0;top:0;bottom:0;width:0;background:#cfe3fd;transition:width .25s;z-index:0}
+  .pollOpt span{position:relative;z-index:1}
+  .pollOpt.mine{border-color:#1877f2;border-width:2px}
+  .pollOpt.mine .pf{background:#a9cdfa}
+  .pollInfo{font-size:12px;color:#65676b;margin:0 2px}
 </style>
 </head>
 <body>
@@ -490,6 +514,7 @@
       <button class="hbtn" id="profileBtn" type="button">👤 আমার প্রোফাইল</button>
       <button class="hbtn" id="langBtn" type="button">🌐 ভাষা / Language</button>
       <button class="hbtn" id="settingsBtn" type="button">⚙️ Settings</button>
+      <button class="hbtn" id="emBtn" type="button">🏥 জরুরি সেবা</button>
       <button class="hbtn" id="gameBtn" type="button" hidden>🎮 গেম</button>
       <button class="hbtn" id="adminBtn" type="button">🔑 অ্যাডমিন লগইন</button>
     </div>
@@ -515,9 +540,11 @@
         <span id="postPreviewName">ছবি যুক্ত হয়েছে</span>
         <button id="postPreviewClear" class="postPreviewClear" type="button">✕</button>
       </div>
-      <div class="cBar"><div class="cBarActions"><button id="publishPost" type="button">পোস্ট করুন</button></div></div>
+      <div id="pollBuilder" class="pollBuilder"></div>
+      <div class="cBar"><div class="cBarActions"><select id="postCat"></select><button id="pollToggle" type="button"></button><button id="publishPost" type="button">পোস্ট করুন</button></div></div>
     </div>
     <div id="storyRow" class="storyRow"></div>
+    <div id="catBar" class="catBar"></div>
     <div id="feedList">নিউজফিড লোড হচ্ছে...</div>
   </section>
   <section id="friendsPanel" class="tabPanel"></section>
@@ -1111,24 +1138,23 @@
     commentUnsubs.set(postId, stop);
   }
 
-  function watchFeed() {
-    if (unsubFeed) unsubFeed();
-    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
-    unsubFeed = onSnapshot(q, snap => {
+  let __lastFeedSnap = null;
+  function __renderFeed(snap) {
       commentUnsubs.forEach(unsub => unsub());
       commentUnsubs.clear();
       feedList.innerHTML = "";
       if (snap.empty) { feedList.textContent = __t("এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি তুমি করো!"); return; }
       snap.forEach(postDoc => {
         const post = postDoc.data();
-        const card = document.createElement("article"); card.className = "postCard";
+        if (!__postMatches(post)) return;
+        const card = document.createElement("article"); card.className = "postCard" + (post.category === "ঘোষণা" ? " annCard" : "");
         const meta = document.createElement("div"); meta.className = "postHead";
         const nmText = post.name || __t2("সদস্য");
         const av = document.createElement("div"); av.className = "avatar"; av.textContent = nmText.trim().charAt(0).toUpperCase(); av.style.background = colorFor(nmText); setPhoto(av, post.uid, nmText);
         const who = document.createElement("div");
         const nm = document.createElement("div"); nm.className = "postName"; nm.textContent = nmText; nm.onclick = () => openProfile(post.uid, nmText);
         const tm = document.createElement("div"); tm.className = "postTime"; tm.textContent = (post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString(__LOC) : __t("এখন")) + " · 🌐";
-        who.append(nm, tm);
+        who.append(nm, tm); { const ct = __catChip(post); if (ct) nm.appendChild(ct); }
         if (post.uid === me.uid) { const vv = document.createElement("div"); vv.className = "postTime"; vv.textContent = "👁 ..."; who.appendChild(vv); countViews(postDoc.id, vv); }
         else watchView(card, postDoc.id);
         meta.append(av, who);
@@ -1142,6 +1168,7 @@
           pimg.onclick = () => { $("lightImg").src = post.image; $("lightbox").style.display = "flex"; };
           card.append(pimg);
         }
+        if (post.poll && Array.isArray(post.poll.options)) card.append(buildPoll(postDoc.id, post));
         const actions = document.createElement("div"); actions.className = "postActions";
         const like = document.createElement("button");
         const liked = Array.isArray(post.likes) && post.likes.includes(me.uid);
@@ -1173,17 +1200,28 @@
         };
         card.append(actions,comments,form); feedList.appendChild(card);
       });
+      if (!feedList.children.length) feedList.textContent = L("এই ক্যাটাগরিতে এখনো কোনো পোস্ট নেই।", "No posts in this category yet.");
+  }
+  function watchFeed() {
+    if (unsubFeed) unsubFeed();
+    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
+    unsubFeed = onSnapshot(q, snap => { __lastFeedSnap = snap; __renderFeed(snap); 
     }, err => { feedList.textContent=__t("নিউজফিড লোড হয়নি: ")+err.code+__t(" — Firestore Rules আপডেট করতে হবে।"); });
   }
   $("publishPost").onclick = async () => {
     const field=$("postText"), value=field.value.trim();
-    if(!value && !pendingPostImage) { alert(__t("পোস্টের লেখা বা ছবি দিন।")); return; }
+    const pollOpts = __readPoll(); if (pollOpts === false) return;
+    if(!value && !pendingPostImage && !pollOpts) { alert(__t("পোস্টের লেখা বা ছবি দিন।")); return; }
+    const catVal = $("postCat").value || "সাধারণ";
+    if (catVal === "ঘোষণা" && !isAdmin) { alert(L("শুধু অ্যাডমিন ঘোষণা দিতে পারবেন।", "Only the admin can post announcements.")); return; }
     const btn=$("publishPost"); btn.disabled=true;
     try {
       const payload = {uid:me.uid,name:myName,text:value,likes:[],createdAt:serverTimestamp()};
+      payload.category = catVal; if (pollOpts) payload.poll = { options: pollOpts };
       if (pendingPostImage) payload.image = pendingPostImage;
       await addDoc(collection(db,"posts"),payload);
       field.value="";
+      __resetPoll();
       $("postPreviewClear").click();
       $("composerBox").classList.remove("open");
     }
@@ -3914,6 +3952,124 @@
   }
   const __sb = document.getElementById("settingsBtn");
   if (__sb) { __sb.textContent = "⚙️ " + L("সেটিংস ও প্রাইভেসি", "Settings & privacy"); __sb.onclick = openSettings; }
+
+  // ================= 📊 পোল • ক্যাটাগরি • ফিল্টার • 🏥 জরুরি সেবা =================
+  let __feedFilter = "সব";
+  const __CATS = [["সব", "সব পোস্ট", "All posts"], ["সাধারণ", "সাধারণ আলোচনা", "General"], ["সাহায্য", "সাহায্য / প্রশ্ন", "Help / Questions"], ["ঘোষণা", "📢 ঘোষণা", "📢 Announcements"], ["__poll", "📊 পোল", "📊 Polls"]];
+  function __postMatches(post) {
+    if (__feedFilter === "সব") return true;
+    if (__feedFilter === "__poll") return !!post.poll;
+    return (post.category || "সাধারণ") === __feedFilter;
+  }
+  function __catChip(post) {
+    const c = post.category; if (!c) return null;
+    const x = document.createElement("span");
+    if (c === "ঘোষণা") { x.className = "catTag ann"; x.textContent = "📢 " + L("ঘোষণা", "Announcement"); }
+    else if (c === "সাহায্য") { x.className = "catTag help"; x.textContent = L("সাহায্য", "Help"); }
+    else { x.className = "catTag"; x.textContent = L("সাধারণ", "General"); }
+    return x;
+  }
+  (function buildCatBar() {
+    const bar = $("catBar");
+    __CATS.forEach(([key, bn, en]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "catPill" + (key === __feedFilter ? " active" : ""); b.textContent = L(bn, en);
+      b.onclick = () => {
+        __feedFilter = key;
+        bar.querySelectorAll(".catPill").forEach(x => x.classList.remove("active")); b.classList.add("active");
+        if (__lastFeedSnap) __renderFeed(__lastFeedSnap);
+      };
+      bar.appendChild(b);
+    });
+  })();
+
+  // ---- কম্পোজার: ক্যাটাগরি + পোল বিল্ডার ----
+  const __cat = $("postCat"), __pt = $("pollToggle"), __pb = $("pollBuilder");
+  let __pollOpen = false, __pollInputs = [];
+  [["সাধারণ", "সাধারণ", "General"], ["সাহায্য", "সাহায্য", "Help"], ["ঘোষণা", "📢 ঘোষণা (অ্যাডমিন)", "📢 Announcement (admin)"]].forEach(([v, bn, en]) => {
+    const o = document.createElement("option"); o.value = v; o.textContent = L(bn, en); __cat.appendChild(o);
+  });
+  function __syncCatOptions() { [...__cat.options].forEach(o => { if (o.value === "ঘোষণা") o.hidden = !isAdmin; }); if (!isAdmin && __cat.value === "ঘোষণা") __cat.value = "সাধারণ"; }
+  $("postText").addEventListener("focus", __syncCatOptions); __cat.addEventListener("focus", __syncCatOptions); __cat.addEventListener("mousedown", __syncCatOptions);
+  __pt.textContent = L("📊 পোল", "📊 Poll");
+  function __addPollInput() {
+    if (__pollInputs.length >= 4) return;
+    const i = document.createElement("input"); i.maxLength = 60; i.placeholder = L("অপশন ", "Option ") + (__pollInputs.length + 1);
+    __pollInputs.push(i); __pb.insertBefore(i, __pb.querySelector("button"));
+    if (__pollInputs.length >= 4) { const bt = __pb.querySelector("button"); if (bt) bt.style.display = "none"; }
+  }
+  function __openPoll() {
+    __pollOpen = true; __pt.classList.add("on"); __pb.style.display = "block"; __pb.innerHTML = ""; __pollInputs = [];
+    const add = document.createElement("button"); add.type = "button"; add.textContent = L("➕ অপশন যোগ করুন", "➕ Add option"); add.onclick = __addPollInput; __pb.appendChild(add);
+    __addPollInput(); __addPollInput();
+  }
+  function __resetPoll() { __pollOpen = false; __pollInputs = []; __pt.classList.remove("on"); __pb.style.display = "none"; __pb.innerHTML = ""; __cat.value = "সাধারণ"; }
+  __pt.onclick = () => { if (__pollOpen) __resetPoll(); else __openPoll(); };
+  function __readPoll() {
+    if (!__pollOpen) return null;
+    const vals = __pollInputs.map(i => i.value.trim()).filter(Boolean);
+    if (vals.length < 2) { alert(L("পোলের কমপক্ষে দুটি অপশন দিন।", "Add at least two poll options.")); return false; }
+    return vals.map(v => v.slice(0, 60));
+  }
+
+  // ---- পোল কার্ড (ভোট Firestore-এ, সবাই একই ফলাফল দেখে) ----
+  function buildPoll(postId, post) {
+    const opts = post.poll.options.slice(0, 4).map(String);
+    const box = document.createElement("div"); box.className = "pollBox";
+    const rows = opts.map((t, i) => {
+      const r = document.createElement("div"); r.className = "pollOpt";
+      const f = document.createElement("div"); f.className = "pf";
+      const l = document.createElement("span"); l.textContent = t;
+      const p = document.createElement("span"); p.textContent = "0%";
+      r.append(f, l, p);
+      r.onclick = async () => {
+        try { await setDoc(doc(db, "posts", postId, "votes", me.uid), { opt: i, at: serverTimestamp() }); }
+        catch (e) { alert(L("ভোট দেওয়া যায়নি: ", "Could not vote: ") + e.code); }
+      };
+      box.appendChild(r); return { r, f, p };
+    });
+    const info = document.createElement("div"); info.className = "pollInfo"; box.appendChild(info);
+    const stop = onSnapshot(collection(db, "posts", postId, "votes"), sn => {
+      const counts = opts.map(() => 0); let total = 0, mine = -1;
+      sn.forEach(d => { const o = d.data().opt; if (Number.isInteger(o) && o >= 0 && o < counts.length) { counts[o]++; total++; if (d.id === me.uid) mine = o; } });
+      rows.forEach((x, i) => { const pct = total ? Math.round(counts[i] * 100 / total) : 0; x.f.style.width = pct + "%"; x.p.textContent = pct + "% (" + counts[i] + ")"; x.r.classList.toggle("mine", i === mine); });
+      info.textContent = total + L(" জন ভোট দিয়েছেন", " votes") + (mine >= 0 ? L(" · আপনার ভোট দেওয়া আছে (বদলানো যাবে)", " · You voted (tap to change)") : L(" · ভোট দিতে ট্যাপ করুন", " · Tap an option to vote"));
+    }, err => { info.textContent = L("ভোট লোড হয়নি: ", "Votes failed to load: ") + err.code; });
+    commentUnsubs.set("poll:" + postId, stop);
+    return box;
+  }
+
+  // ---- 🏥 জরুরি সেবা ----
+  function openEmergency() {
+    const old = document.getElementById("emPanel"); if (old) old.remove();
+    const ov = document.createElement("div"); ov.id = "emPanel";
+    ov.style.cssText = "position:fixed;inset:0;z-index:9998;background:#f0f2f5;overflow-y:auto;font-family:system-ui,sans-serif;color:#111;max-width:600px;margin:0 auto";
+    const bar = document.createElement("div");
+    bar.style.cssText = "display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;position:sticky;top:0;box-shadow:0 1px 3px rgba(0,0,0,.12)";
+    const back = document.createElement("button"); back.type = "button"; back.textContent = "←";
+    back.style.cssText = "border:0;background:#eee;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer"; back.onclick = () => ov.remove();
+    const ttl = document.createElement("b"); ttl.textContent = "🏥 " + L("জরুরি সেবা ও হেল্পলাইন", "Emergency services & helplines"); ttl.style.fontSize = "18px";
+    bar.append(back, ttl); ov.appendChild(bar);
+    const list = document.createElement("div"); list.style.cssText = "padding:12px;display:flex;flex-direction:column;gap:8px"; ov.appendChild(list);
+    [
+      ["999", L("জাতীয় জরুরি সেবা", "National emergency service"), L("পুলিশ, ফায়ার সার্ভিস ও অ্যাম্বুলেন্স", "Police, fire service and ambulance")],
+      ["16263", L("স্বাস্থ্য বাতায়ন", "Shasthyo Batayon"), L("২৪ ঘণ্টা চিকিৎসক পরামর্শ", "24-hour doctor advice")],
+      ["333", L("সরকারি তথ্য ও সেবা", "Government information & services"), L("যেকোনো সরকারি তথ্যের জন্য", "For any government information")],
+      ["109", L("নারী ও শিশু নির্যাতন প্রতিরোধ", "Violence against women & children"), L("জাতীয় হেল্পলাইন", "National helpline")],
+    ].forEach(([num, name, sub]) => {
+      const r = document.createElement("div");
+      r.style.cssText = "display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dde0e4;border-radius:10px;padding:12px 14px";
+      const mid = document.createElement("div"); mid.style.flex = "1";
+      const n = document.createElement("div"); n.textContent = name; n.style.cssText = "font-weight:700;font-size:16px";
+      const sb = document.createElement("div"); sb.textContent = sub; sb.style.cssText = "font-size:13px;color:#65676b;margin-top:2px";
+      mid.append(n, sb);
+      const a = document.createElement("a"); a.href = "tel:" + num; a.textContent = L("কল ", "Call ") + num;
+      a.style.cssText = "background:#d93025;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border-radius:20px;font-size:14px;white-space:nowrap";
+      r.append(mid, a); list.appendChild(r);
+    });
+    document.body.appendChild(ov);
+  }
+  const __em = document.getElementById("emBtn");
+  if (__em) { __em.textContent = "🏥 " + L("জরুরি সেবা", "Emergency services"); __em.onclick = openEmergency; }
 
 </script>
 </body>
