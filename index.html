@@ -436,6 +436,39 @@
   #authGate .gLang{margin-top:22px;font-size:14px;color:#65676b}
   #authGate .gLang a{color:#1877f2;cursor:pointer;margin:0 6px}
   #authGate .gSplash{margin-top:34vh;display:flex;flex-direction:column;align-items:center;gap:12px}
+
+  /* ===== 🇧🇩 বিজয় দিবস এনিমেশন (লগইন পেজ) ===== */
+  #authGate .vScene{width:100%;flex:none;position:relative;overflow:hidden}
+  #authGate .vLane{position:relative;height:112px;overflow:hidden}
+  #authGate .vBunt{display:block;width:100%;height:34px}
+  #authGate .vTitle{text-align:center;margin-top:2px}
+  #authGate .vTitle b{display:block;font-size:26px;color:#006a4e;letter-spacing:-.5px}
+  #authGate .vTitle span{font-size:13px;color:#f42a41;font-weight:600}
+  #authGate .vGround{position:absolute;left:0;right:0;bottom:6px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#9ccbb8 0 18px,transparent 18px 36px);animation:vGround .5s linear infinite}
+  #authGate .vRun{position:absolute;bottom:-7px;left:0;width:88px;height:112px;animation:vAcross 7.5s linear infinite;will-change:transform}
+  #authGate .vRun svg{width:100%;height:100%;overflow:visible}
+  #authGate .vRun svg *{transform-box:view-box}
+  .vBob{animation:vBob .25s ease-in-out infinite alternate}
+  .vThighA,.vThighB{animation:vThigh .5s linear infinite}
+  .vThighB{animation-delay:-.25s}
+  .vShinA,.vShinB{animation:vShin .5s linear infinite}
+  .vShinB{animation-delay:-.25s}
+  .vArmB{animation:vArm .25s ease-in-out infinite alternate}
+  .vFlag{animation:vWave .4s ease-in-out infinite alternate}
+  .vDust1,.vDust2,.vDust3{animation:vDust .6s ease-out infinite}
+  .vDust2{animation-delay:-.2s}.vDust3{animation-delay:-.4s}
+  @keyframes vAcross{from{transform:translateX(-110px)}to{transform:translateX(calc(100vw + 20px))}}
+  @keyframes vGround{from{background-position:0 0}to{background-position:-36px 0}}
+  @keyframes vBob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+  @keyframes vThigh{0%{transform:rotate(-50deg)}50%{transform:rotate(32deg)}100%{transform:rotate(-50deg)}}
+  @keyframes vShin{0%{transform:rotate(15deg)}25%{transform:rotate(0deg)}50%{transform:rotate(95deg)}75%{transform:rotate(60deg)}100%{transform:rotate(15deg)}}
+  @keyframes vArm{from{transform:rotate(-55deg)}to{transform:rotate(45deg)}}
+  @keyframes vWave{from{transform:skewY(-7deg) scaleX(.94)}to{transform:skewY(7deg) scaleX(1.03)}}
+  @keyframes vDust{0%{transform:translate(0,0) scale(.4);opacity:.75}100%{transform:translate(-26px,-8px) scale(1.5);opacity:0}}
+  @media (prefers-reduced-motion:reduce){
+    #authGate .vRun,#authGate .vGround,.vBob,.vThighA,.vThighB,.vShinA,.vShinB,.vArmB,.vFlag,.vDust1,.vDust2,.vDust3{animation:none!important}
+    #authGate .vRun{left:50%;margin-left:-44px}
+  }
 </style>
 </head>
 <body>
@@ -692,9 +725,25 @@
     if (c === "auth/missing-initial-state" || String((e && e.message) || "").includes("missing initial state")) return L("ব্রাউজারে sessionStorage ব্লক বা ক্লিয়ার হয়েছে। সাধারণ ব্রাউজারে (Chrome/Safari) খুলে আবার চেষ্টা করুন।", "sessionStorage is blocked or cleared in this browser. Open it in a regular browser (Chrome/Safari) and try again.");
     return L("সমস্যা হয়েছে: ", "Something went wrong: ") + c;
   }
+
+  // ================= 🇧🇩 বিজয় দিবস দৌড়ের এনিমেশন =================
+  function __victorySeason() {
+    const d = new Date();
+    return (d.getMonth() === 11 && d.getDate() >= 10 && d.getDate() <= 20) || location.hash === "#vijoy";
+  }
+  let __scene = null;
+  function __victoryScene() {
+    if (__scene) return __scene;
+    const sc = document.createElement("div"); sc.className = "vScene";
+    sc.innerHTML = "<svg class=\"vBunt\" aria-hidden=\"true\"><defs><pattern id=\"vbp\" width=\"48\" height=\"34\" patternUnits=\"userSpaceOnUse\"><path d=\"M0 5 Q24 17 48 5\" fill=\"none\" stroke=\"#8a8a8a\" stroke-width=\"1\"/><path d=\"M5 9 L21 11 L13 29Z\" fill=\"#006a4e\"/><path d=\"M29 11 L45 9 L37 29Z\" fill=\"#f42a41\"/></pattern></defs><rect width=\"100%\" height=\"34\" fill=\"url(#vbp)\"/></svg>"
+      + '<div class="vTitle"><b>' + L("শুভ বিজয় দিবস 🇧🇩", "Happy Victory Day 🇧🇩") + '</b><span>' + L("১৬ ডিসেম্বর · মহান বিজয় দিবস", "16 December · Victory Day") + '</span></div>'
+       + '<div class="vLane"><div class="vGround"></div><div class="vRun">' + "<svg viewBox=\"0 0 150 190\" aria-hidden=\"true\"><g transform=\"translate(14 40)\">\n<ellipse cx=\"64\" cy=\"126\" rx=\"26\" ry=\"4\" fill=\"rgba(0,0,0,.16)\"/>\n<circle class=\"vDust1\" cx=\"40\" cy=\"120\" r=\"4\" fill=\"#d6d1c4\"/><circle class=\"vDust2\" cx=\"40\" cy=\"120\" r=\"3\" fill=\"#d6d1c4\"/><circle class=\"vDust3\" cx=\"40\" cy=\"120\" r=\"5\" fill=\"#d6d1c4\"/>\n<g class=\"vBob\">\n <g class=\"vArmB\" style=\"transform-origin:62px 52px\"><line x1=\"62\" y1=\"52\" x2=\"62\" y2=\"68\" stroke=\"#d9a066\" stroke-width=\"7\" stroke-linecap=\"round\"/><g style=\"transform-origin:62px 68px;transform:rotate(-65deg)\"><line x1=\"62\" y1=\"68\" x2=\"62\" y2=\"82\" stroke=\"#d9a066\" stroke-width=\"6.5\" stroke-linecap=\"round\"/><circle cx=\"62\" cy=\"84\" r=\"4\" fill=\"#d9a066\"/></g></g>\n <g class=\"vThighB\" style=\"transform-origin:62px 82px\"><line x1=\"62\" y1=\"82\" x2=\"62\" y2=\"100\" stroke=\"#c88f57\" stroke-width=\"9\" stroke-linecap=\"round\"/><g class=\"vShinB\" style=\"transform-origin:62px 100px\"><line x1=\"62\" y1=\"100\" x2=\"62\" y2=\"118\" stroke=\"#c88f57\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"67\" cy=\"121\" rx=\"8\" ry=\"4\" fill=\"#fff\" stroke=\"#8a8a8a\" stroke-width=\"1\"/></g></g>\n <g class=\"vThighA\" style=\"transform-origin:62px 82px\"><line x1=\"62\" y1=\"82\" x2=\"62\" y2=\"100\" stroke=\"#d9a066\" stroke-width=\"9\" stroke-linecap=\"round\"/><g class=\"vShinA\" style=\"transform-origin:62px 100px\"><line x1=\"62\" y1=\"100\" x2=\"62\" y2=\"118\" stroke=\"#d9a066\" stroke-width=\"8\" stroke-linecap=\"round\"/><ellipse cx=\"67\" cy=\"121\" rx=\"8\" ry=\"4\" fill=\"#fff\" stroke=\"#8a8a8a\" stroke-width=\"1\"/></g></g>\n <path d=\"M49 74 H77 L79 92 H65 L63 85 L61 92 H47Z\" fill=\"#1d3557\"/>\n <rect x=\"50\" y=\"42\" width=\"26\" height=\"40\" rx=\"11\" fill=\"#f42a41\" transform=\"rotate(9 63 82)\"/>\n <rect x=\"60\" y=\"34\" width=\"9\" height=\"10\" rx=\"3\" fill=\"#d9a066\"/>\n <circle cx=\"65\" cy=\"24\" r=\"12.5\" fill=\"#d9a066\"/>\n <path d=\"M52 23 Q51 8 65 8 Q79 8 77 23 Q71 15 65 16 Q58 15 52 23Z\" fill=\"#1a1a1a\"/>\n <circle cx=\"71\" cy=\"25\" r=\"1.7\" fill=\"#1a1a1a\"/><path d=\"M68 31 Q72 34 75 30\" fill=\"none\" stroke=\"#7a3b1d\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>\n <path d=\"M68 50 L81 43 L91 33\" fill=\"none\" stroke=\"#d9a066\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n <line x1=\"91\" y1=\"46\" x2=\"91\" y2=\"-32\" stroke=\"#7a5230\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n <g class=\"vFlag\" style=\"transform-origin:91px -30px\"><rect x=\"43\" y=\"-30\" width=\"48\" height=\"28.8\" fill=\"#006a4e\"/><circle cx=\"69.4\" cy=\"-15.6\" r=\"9.6\" fill=\"#f42a41\"/></g>\n <circle cx=\"91\" cy=\"32\" r=\"4.6\" fill=\"#d9a066\"/>\n</g></g></svg>" + '</div></div>';
+    __scene = sc; return sc;
+  }
   function renderGate() {
     const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
     __gate.innerHTML = "";
+    if (__victorySeason()) __gate.appendChild(__victoryScene());
     const wrap = E("div", "gWrap");
     const logo = E("div", "gLogo"); logo.innerHTML = __FLAG; logo.appendChild(E("b", "", "city")); wrap.appendChild(logo);
     wrap.appendChild(E("div", "gTag", L("বন্ধুদের সাথে চ্যাট, পোস্ট আর খেলা — সবই এক জায়গায়।", "Chat, post and play with your friends — all in one place.")));
