@@ -405,9 +405,41 @@
   #socialNav button.active svg.flagIc{opacity:1;transform:scale(1.12)}
   .rbtn svg.flagIc{width:28px;height:28px}
   .cPhotoBtn2 svg.flagIc{width:34px;height:34px}
+
+  /* ===== Login gate (Facebook-style) ===== */
+  #authGate{position:fixed;inset:0;z-index:10000;background:#f0f2f5;overflow-y:auto;display:flex;flex-direction:column;align-items:center;font-family:system-ui,sans-serif;color:#1c1e21}
+  #authGate.off{display:none}
+  #authGate .gWrap{width:100%;max-width:420px;padding:28px 16px 40px;display:flex;flex-direction:column;align-items:center}
+  #authGate .gLogo{display:flex;align-items:center;gap:10px;margin-top:18px}
+  #authGate .gLogo svg{width:62px;height:37px;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+  #authGate .gLogo b{font-size:50px;font-weight:800;letter-spacing:-2px;color:#1877f2;line-height:1}
+  #authGate .gTag{margin:10px 0 22px;font-size:17px;text-align:center;color:#444;line-height:1.35}
+  #authGate .gCard{width:100%;background:#fff;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.1),0 8px 18px rgba(0,0,0,.1);padding:16px}
+  #authGate .gCard h2{margin:0 0 2px;font-size:22px}
+  #authGate .gSub{color:#65676b;font-size:14px;margin-bottom:10px}
+  #authGate input{width:100%;box-sizing:border-box;padding:14px 16px;margin-top:10px;border:1px solid #dddfe2;border-radius:8px;font-size:17px;background:#fff;color:#1c1e21}
+  #authGate input:focus{outline:2px solid #1877f2;border-color:#1877f2}
+  #authGate button{width:100%;box-sizing:border-box;margin-top:12px;padding:13px;border:0;border-radius:8px;font-size:18px;font-weight:700;cursor:pointer}
+  #authGate button:disabled{opacity:.6;cursor:default}
+  #authGate .gBlue{background:#1877f2;color:#fff}
+  #authGate .gGreen{background:#42b72a;color:#fff;font-size:17px}
+  #authGate .gGoogle{background:#fff;color:#3c4043;border:1px solid #dadce0;font-size:16px;font-weight:600}
+  #authGate .gLink{background:none;color:#1877f2;font-size:15px;font-weight:500;margin-top:10px;padding:6px}
+  #authGate .gErr{color:#d93025;font-size:14px;margin-top:10px;min-height:0;white-space:pre-wrap}
+  #authGate .gOk{color:#1e7e34;font-size:14px;margin-top:10px}
+  #authGate hr{border:0;border-top:1px solid #dadde1;margin:16px 0 4px}
+  #authGate .gRecent{width:100%;margin-bottom:14px}
+  #authGate .gRecent .rt{font-size:14px;color:#65676b;margin:0 4px 6px}
+  #authGate .gAcc{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #dde0e4;border-radius:10px;padding:10px 12px;margin:0 0 8px;font-size:16px;font-weight:600;text-align:left;color:#1c1e21}
+  #authGate .gAcc .avatar{width:42px;height:42px;border-radius:50%;flex:none;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  #authGate .gAcc small{display:block;font-weight:400;color:#65676b;font-size:13px}
+  #authGate .gLang{margin-top:22px;font-size:14px;color:#65676b}
+  #authGate .gLang a{color:#1877f2;cursor:pointer;margin:0 6px}
+  #authGate .gSplash{margin-top:34vh;display:flex;flex-direction:column;align-items:center;gap:12px}
 </style>
 </head>
 <body>
+<div id="authGate"><div class="gSplash"><div class="gLogo"><svg viewBox="0 0 30 18" aria-hidden="true"><rect width="30" height="18" rx="3" fill="#006a4e"/><circle cx="13.5" cy="9" r="6" fill="#f42a41"/></svg><b>city</b></div></div></div>
 <div id="app">
   <header>
     <div>
@@ -507,7 +539,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, sendEmailVerification, signOut }
+  import { getAuth, onAuthStateChanged, signInAnonymously, createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithPopup, GoogleAuthProvider, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, sendEmailVerification, signOut }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import { getFirestore, collection, addDoc, setDoc, doc, getDoc, query, orderBy, limit, onSnapshot, serverTimestamp, runTransaction, updateDoc, arrayUnion, arrayRemove, where, deleteDoc, getDocs, getCountFromServer }
     from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -571,6 +603,7 @@
     document.body.appendChild(ov);
   }
   const __lb = document.getElementById("langBtn"); if (__lb) __lb.onclick = __openLangPicker;
+  var L = (b, e) => __LANG === "en" ? e : b;
 
   const firebaseConfig = {
     apiKey: "AIzaSyBUkkXSB7cJIicz1qWnkPVFEI4FmXFvaF8",
@@ -631,8 +664,137 @@
     }
   }
 
+
+  // ================= 🔐 লগইন গেট (আগে লগইন, তারপর ভেতরে) =================
+  const __gate = document.getElementById("authGate");
+  const __FLAG = '<svg viewBox="0 0 30 18" aria-hidden="true"><rect width="30" height="18" rx="3" fill="#006a4e"/><circle cx="13.5" cy="9" r="6" fill="#f42a41"/></svg>';
+  let __gateShown = false, __gateMode = "login";
+  function hideAuthGate() { __gate.classList.add("off"); __gate.innerHTML = ""; __gateShown = false; }
+  function showAuthGate() {
+    __gate.classList.remove("off");
+    if (!__gateShown) {
+      __gateShown = true;
+      __gateMode = safeGetStorage("session", "pendingAuth") === "signup" ? "signup" : "login";
+      safeRemoveStorage("session", "pendingAuth");
+      renderGate();
+    }
+  }
+  function authMsg(e) {
+    const c = (e && e.code) || "";
+    if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-login-credentials"].includes(c)) return L("ইমেইল বা পাসওয়ার্ড ঠিক নয়।", "Incorrect email or password.");
+    if (c === "auth/email-already-in-use") return L("এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন।", "An account already exists for this email. Please log in.");
+    if (c === "auth/weak-password") return L("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।", "Password must be at least 6 characters.");
+    if (c === "auth/invalid-email") return L("ইমেইল ঠিক নয়।", "That email address is not valid.");
+    if (c === "auth/too-many-requests") return L("অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।", "Too many attempts. Please try again later.");
+    if (c === "auth/network-request-failed") return L("ইন্টারনেট সংযোগ নেই।", "No internet connection.");
+    if (c === "auth/operation-not-allowed") return L("Firebase-এ এই লগইন পদ্ধতি চালু করা হয়নি।", "This sign-in method is not enabled in Firebase.");
+    if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request") return "";
+    if (c === "auth/missing-initial-state" || String((e && e.message) || "").includes("missing initial state")) return L("ব্রাউজারে sessionStorage ব্লক বা ক্লিয়ার হয়েছে। সাধারণ ব্রাউজারে (Chrome/Safari) খুলে আবার চেষ্টা করুন।", "sessionStorage is blocked or cleared in this browser. Open it in a regular browser (Chrome/Safari) and try again.");
+    return L("সমস্যা হয়েছে: ", "Something went wrong: ") + c;
+  }
+  function renderGate() {
+    const E = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; };
+    __gate.innerHTML = "";
+    const wrap = E("div", "gWrap");
+    const logo = E("div", "gLogo"); logo.innerHTML = __FLAG; logo.appendChild(E("b", "", "city")); wrap.appendChild(logo);
+    wrap.appendChild(E("div", "gTag", L("বন্ধুদের সাথে চ্যাট, পোস্ট আর খেলা — সবই এক জায়গায়।", "Chat, post and play with your friends — all in one place.")));
+
+    // ---- সম্প্রতি লগইন করা অ্যাকাউন্ট ----
+    const card = E("div", "gCard");
+    const err = E("div", "gErr"), ok = E("div", "gOk");
+    const setErr = t => { err.textContent = t || ""; ok.textContent = ""; };
+    const mkInput = (type, ph, auto) => { const i = E("input"); i.type = type; i.placeholder = ph; if (auto) i.autocomplete = auto; return i; };
+    let busy = false;
+    const guard = (btn, fn) => async () => {
+      if (busy) return; busy = true; btn.disabled = true; setErr("");
+      try { await fn(); } catch (e) { setErr(authMsg(e)); } finally { busy = false; btn.disabled = false; }
+    };
+    const googleLogin = async () => {
+      myName = null; safeRemoveStorage("local", "chatName");
+      await signInWithPopup(auth, createGoogleProvider());
+    };
+    const gBtn = () => { const b = E("button", "gGoogle", L("Google দিয়ে লগইন", "Continue with Google")); b.type = "button"; b.onclick = guard(b, googleLogin); return b; };
+
+    if (__gateMode === "login") {
+      const saved = getSaved();
+      const email = mkInput("email", L("ইমেইল", "Email"), "username"), pass = mkInput("password", L("পাসওয়ার্ড", "Password"), "current-password");
+      if (saved.length) {
+        const rec = E("div", "gRecent"); rec.appendChild(E("div", "rt", L("সম্প্রতি লগইন", "Recent logins")));
+        saved.slice(0, 3).forEach(a => {
+          const b = E("button", "gAcc"); b.type = "button";
+          const av = E("div", "avatar"); paintAvatar(av, a.name, a.photo);
+          const tx = E("div"); tx.append(document.createTextNode(a.name || a.email), (() => { const sm = E("small", "", a.email); return sm; })());
+          b.append(av, tx);
+          b.onclick = () => { if (a.prov === "google.com") { guard(b, googleLogin)(); } else { email.value = a.email; pass.focus(); } };
+          rec.appendChild(b);
+        });
+        wrap.appendChild(rec);
+      }
+      const go = E("button", "gBlue", L("লগইন", "Log in")); go.type = "button";
+      const doLogin = guard(go, async () => {
+        const em = email.value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(em) || !pass.value) { setErr(L("ইমেইল ও পাসওয়ার্ড দিন।", "Enter your email and password.")); return; }
+        myName = null; safeRemoveStorage("local", "chatName");
+        await signInWithEmailAndPassword(auth, em, pass.value);
+      });
+      go.onclick = doLogin; pass.onkeydown = ev => { if (ev.key === "Enter") doLogin(); };
+      const forgot = E("button", "gLink", L("পাসওয়ার্ড ভুলে গেছেন?", "Forgot password?")); forgot.type = "button";
+      forgot.onclick = guard(forgot, async () => {
+        const em = email.value.trim();
+        if (!/^\S+@\S+\.\S+$/.test(em)) { setErr(L("ওপরে আপনার ইমেইল লিখে আবার চাপুন।", "Type your email above, then tap this again.")); return; }
+        await sendPasswordResetEmail(auth, em);
+        ok.textContent = L("পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।", "A password reset link has been sent to your email.");
+      });
+      card.append(email, pass, err, ok, go, forgot, gBtn(), E("hr"));
+      const mk2 = E("button", "gGreen", L("নতুন অ্যাকাউন্ট খুলুন", "Create new account")); mk2.type = "button";
+      mk2.onclick = () => { __gateMode = "signup"; renderGate(); };
+      card.appendChild(mk2);
+    } else {
+      card.appendChild(E("h2", "", L("নতুন অ্যাকাউন্ট খুলুন", "Create a new account")));
+      card.appendChild(E("div", "gSub", L("এটা দ্রুত ও সহজ।", "It's quick and easy.")));
+      const nm = mkInput("text", L("আপনার নাম", "Your name"), "name"); nm.maxLength = 30;
+      const em = mkInput("email", L("ইমেইল এড্রেস", "Email address"), "email");
+      const ph = mkInput("tel", L("ফোন নাম্বার", "Phone number"), "tel");
+      const pw = mkInput("password", L("পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)", "Password (at least 6 characters)"), "new-password");
+      const go = E("button", "gGreen", L("সাইন আপ", "Sign up")); go.type = "button";
+      go.onclick = guard(go, async () => {
+        const n = nm.value.trim().slice(0, 30), e1 = em.value.trim(), p1 = ph.value.trim(), pa = pw.value;
+        if (!n || !/^\S+@\S+\.\S+$/.test(e1) || !PHONE_RE.test(p1) || pa.length < 6) { setErr(L("নাম, সঠিক ইমেইল, সঠিক ফোন নাম্বার ও ৬+ অক্ষরের পাসওয়ার্ড দিন।", "Enter your name, a valid email, a valid phone number and a password of 6+ characters.")); return; }
+        window.__signupBusy = true;
+        try {
+          myName = null; safeRemoveStorage("local", "chatName");
+          const res = await createUserWithEmailAndPassword(auth, e1, pa);
+          try { await setDoc(doc(db, "members", res.user.uid), { name: n }, { merge: true }); } catch (_) {}
+          try { await setDoc(doc(db, "contacts", res.user.uid), { email: e1, phone: p1 }, { merge: true }); } catch (_) {}
+          safeSetStorage("local", "chatName", n);
+          try { await sendEmailVerification(res.user); } catch (_) {}
+        } finally { window.__signupBusy = false; }
+      });
+      const back = E("button", "gLink", L("আগেই অ্যাকাউন্ট আছে? লগইন করুন", "Already have an account? Log in")); back.type = "button";
+      back.onclick = () => { __gateMode = "login"; renderGate(); };
+      card.append(nm, em, ph, pw, err, go, gBtn(), back);
+    }
+    wrap.appendChild(card);
+    const lang = E("div", "gLang");
+    [["bn", "বাংলা"], ["en", "English"]].forEach(([code, label], i) => {
+      if (i) lang.appendChild(document.createTextNode("·"));
+      const a = E("a", "", label); if (code === __LANG) a.style.fontWeight = "700";
+      a.onclick = () => { try { localStorage.setItem("cityLang", code); } catch (_) {} location.reload(); };
+      lang.appendChild(a);
+    });
+    wrap.appendChild(lang);
+    __gate.appendChild(wrap);
+  }
+
   onAuthStateChanged(auth, async (user) => {
-    if (!user) { await signInAnonymously(auth); return; }
+    if (!user || user.isAnonymous) {
+      if (user && user.isAnonymous) { try { await signOut(auth); } catch (_) {} }
+      showAuthGate();
+      return;
+    }
+    hideAuthGate();
+    $("adminBtn").style.display = "none";
+    while (window.__signupBusy) await new Promise(r => setTimeout(r, 120));
     me = user;
     isAdmin = !!user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && user.emailVerified;
     if (isAdmin) { myName = (user.displayName || "অ্যাডমিন").slice(0, 30); $("adminBtn").style.display = "none"; }
@@ -640,6 +802,7 @@
       if (!user.isAnonymous) {
         try { const m = await getDoc(doc(db, "members", user.uid)); if (m.exists() && m.data().name) { myName = m.data().name; localStorage.setItem("chatName", myName); } } catch (e) {}
       }
+      if (!myName) myName = (user.displayName || (user.email || "").split("@")[0] || "").trim().slice(0, 30);
       askName();
     }
     $("myAvatar").textContent = (myName || "?").trim().charAt(0).toUpperCase();
@@ -3612,7 +3775,6 @@
   }
 
   // ================= ⚙️ Settings & privacy (Dark mode, Data saver, Clear space, Help, Account) =================
-  const L = (b, e) => __LANG === "en" ? e : b;
   function __getPref(k) { try { return localStorage.getItem(k) === "1"; } catch (_) { return false; } }
   function __setPref(k, v) { try { localStorage.setItem(k, v ? "1" : "0"); } catch (_) {} }
   function applyThemePrefs() {
