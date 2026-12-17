@@ -606,6 +606,18 @@
   #authGate{background:#1877f2}
   #authGate .gLogo b,#authGate .gTag,#authGate .gLang,#authGate .gLang a,#authGate .gRecent .rt{color:#fff}
   #authGate .gGreen{background:#0d5fd1}
+
+  /* ===== রঙিন চলন্ত ট্যাব আইকন ===== */
+  #socialNav{position:relative;overflow:hidden}
+  #socialNav::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:linear-gradient(90deg,#f42a41,#ff9f1a,#ffd60a,#2ecc71,#1877f2,#a855f7,#f42a41);background-size:200% 100%;animation:nFlow 2.5s linear infinite;pointer-events:none}
+  #socialNav button svg.flagIc{opacity:1;animation:tRide 2.8s ease-in-out infinite alternate,tColor 4s linear infinite}
+  #socialNav button:nth-child(2) svg.flagIc{animation-delay:-.4s,-.8s}
+  #socialNav button:nth-child(3) svg.flagIc{animation-delay:-.8s,-1.6s}
+  #socialNav button:nth-child(4) svg.flagIc{animation-delay:-1.2s,-2.4s}
+  #socialNav button:nth-child(5) svg.flagIc{animation-delay:-1.6s,-3.2s}
+  @keyframes tRide{0%{translate:-20px 0}25%{translate:-10px -4px}50%{translate:0 0}75%{translate:10px -4px}100%{translate:20px 0}}
+  @keyframes tColor{from{filter:hue-rotate(0deg) saturate(1.5) drop-shadow(0 2px 3px #0004)}to{filter:hue-rotate(360deg) saturate(1.5) drop-shadow(0 2px 3px #0004)}}
+  @media (prefers-reduced-motion:reduce){#socialNav::after,#socialNav button svg.flagIc{animation:none!important}}
 </style>
 </head>
 <body>
