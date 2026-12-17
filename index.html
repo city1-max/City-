@@ -395,7 +395,7 @@
 
   /* ===== Dark mode / Data saver ===== */
   html.dark { filter: invert(1) hue-rotate(180deg); background: #fff; }
-  html.dark img, html.dark video, html.dark canvas, html.dark [style*="url("] { filter: invert(1) hue-rotate(180deg); }
+  html.dark img, html.dark video, html.dark canvas, html.dark [style*="url("], html.dark svg.flagLogo, html.dark svg.flagIc, html.dark .gLogo svg { filter: invert(1) hue-rotate(180deg); }
   html.saver img.postImg:not(.revealed), html.saver .msg img:not(.revealed) { filter: blur(22px); }
   html.dark.saver img.postImg:not(.revealed), html.dark.saver .msg img:not(.revealed) { filter: invert(1) hue-rotate(180deg) blur(22px); }
 
@@ -461,121 +461,6 @@
   .pollOpt.mine .pf{background:#a9cdfa}
   .pollInfo{font-size:12px;color:#65676b;margin:0 2px}
 
-  /* ===== 🤖 City AI ফ্লোটিং উইজেট ===== */
-  #cityAiFab {
-    position: fixed;
-    right: 18px;
-    bottom: 76px;
-    z-index: 950;
-    border: 0;
-    border-radius: 999px;
-    padding: 10px 15px;
-    background: linear-gradient(135deg, #006a4e, #1877f2);
-    color: #fff;
-    font-weight: 700;
-    font-size: 14px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  #cityAiPanel {
-    display: none;
-    position: fixed;
-    right: 14px;
-    bottom: 132px;
-    width: min(360px, calc(100vw - 28px));
-    max-height: 440px;
-    z-index: 960;
-    background: #fff;
-    color: #111827;
-    border-radius: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
-    border: 1px solid #e5e7eb;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  #cityAiPanel.open {
-    display: flex;
-  }
-  .cityAiHead {
-    background: linear-gradient(135deg, #006a4e, #1877f2);
-    color: #fff;
-    padding: 11px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-weight: 700;
-    font-size: 15px;
-  }
-  .cityAiHead button {
-    border: 0;
-    background: rgba(255, 255, 255, 0.22);
-    color: #fff;
-    border-radius: 999px;
-    width: 28px;
-    height: 28px;
-    cursor: pointer;
-    font-size: 14px;
-  }
-  #cityAiMsgs {
-    flex: 1;
-    overflow-y: auto;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    background: #f8fafc;
-    min-height: 200px;
-  }
-  .cityAiBubble {
-    max-width: 85%;
-    padding: 9px 12px;
-    border-radius: 14px;
-    font-size: 14px;
-    line-height: 1.45;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .cityAiBubble.bot {
-    align-self: flex-start;
-    background: #e9eef5;
-    color: #111827;
-  }
-  .cityAiBubble.user {
-    align-self: flex-end;
-    background: #1877f2;
-    color: #fff;
-  }
-  #cityAiForm {
-    display: flex;
-    gap: 6px;
-    padding: 8px 10px;
-    border-top: 1px solid #e5e7eb;
-    background: #fff;
-  }
-  #cityAiInput {
-    flex: 1;
-    min-width: 0;
-    border: 1px solid #d1d5db;
-    border-radius: 999px;
-    padding: 9px 12px;
-    font-size: 14px;
-    outline: none;
-  }
-  #cityAiSend {
-    border: 0;
-    border-radius: 999px;
-    padding: 9px 14px;
-    background: #1877f2;
-    color: #fff;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-  }
-
-
   /* ===== চলন্ত তীর মেনু ===== */
   #navToggle{position:relative;flex:none;height:34px;width:100%;border:0;padding:0;background:#fff;border-bottom:1px solid #ced0d4;cursor:pointer;overflow:hidden}
   #navToggle .nLine{position:absolute;left:12px;right:12px;top:16px;height:2px;border-radius:2px;background:linear-gradient(90deg,#006a4e,#f42a41,#006a4e);background-size:200% 100%;box-shadow:0 0 8px #006a4e88;animation:nFlow 3s linear infinite}
@@ -610,16 +495,73 @@
   /* ===== রঙিন চলন্ত ট্যাব আইকন ===== */
   #socialNav{position:relative;overflow:hidden}
   #socialNav::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:linear-gradient(90deg,#f42a41,#ff9f1a,#ffd60a,#2ecc71,#1877f2,#a855f7,#f42a41);background-size:200% 100%;animation:nFlow 2.5s linear infinite;pointer-events:none}
-  #socialNav button svg.flagIc{opacity:1;animation:tRide 2.8s ease-in-out infinite alternate,tColor 4s linear infinite}
-  #socialNav button:nth-child(2) svg.flagIc{animation-delay:-.4s,-.8s}
-  #socialNav button:nth-child(3) svg.flagIc{animation-delay:-.8s,-1.6s}
-  #socialNav button:nth-child(4) svg.flagIc{animation-delay:-1.2s,-2.4s}
-  #socialNav button:nth-child(5) svg.flagIc{animation-delay:-1.6s,-3.2s}
-  @keyframes tRide{0%{translate:-20px 0}25%{translate:-10px -4px}50%{translate:0 0}75%{translate:10px -4px}100%{translate:20px 0}}
-  @keyframes tColor{from{filter:hue-rotate(0deg) saturate(1.5) drop-shadow(0 2px 3px #0004)}to{filter:hue-rotate(360deg) saturate(1.5) drop-shadow(0 2px 3px #0004)}}
+  #socialNav button svg.flagIc{opacity:.78;transition:opacity .15s,transform .15s}
+  #socialNav button.active svg.flagIc{opacity:1;transform:scale(1.1)}
   @media (prefers-reduced-motion:reduce){#socialNav::after,#socialNav button svg.flagIc{animation:none!important}}
+
+
+  /* ===== Moderation + Admin analytics (City) ===== */
+  .modBadge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;vertical-align:middle}
+  .modBadge.pending{background:#fff3cd;color:#7a5b00}
+  .modBadge.blocked{background:#fde8e8;color:#b42318}
+  .modBadge.ok{background:#e7f6ec;color:#0f7b3a}
+  .postCard.pendingCard{border-left:4px solid #f59e0b;opacity:.95}
+  .postCard.blockedCard{border-left:4px solid #e41e3f;opacity:.85}
+  #cityAdminPanel{position:fixed;inset:0;z-index:9999;background:#f0f2f5;overflow-y:auto;font-family:system-ui,sans-serif;color:#111;max-width:600px;margin:0 auto}
+  #cityAdminPanel .adTop{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;position:sticky;top:0;box-shadow:0 1px 3px rgba(0,0,0,.12);z-index:1}
+  #cityAdminPanel .adTop b{font-size:18px}
+  #cityAdminPanel .adBack{border:0;background:#eee;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
+  .adGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px}
+  .adStat{background:#fff;border:1px solid #e4e6eb;border-radius:12px;padding:14px;text-align:center}
+  .adStat b{display:block;font-size:22px;color:#1877f2}
+  .adStat small{color:#65676b;font-size:12px}
+  .adSec{background:#fff;margin:8px 12px;border-radius:12px;padding:12px;border:1px solid #e4e6eb}
+  .adSec h3{margin:0 0 10px;font-size:16px}
+  .adRow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid #eee}
+  .adRow:first-of-type{border-top:0}
+  .adActions{display:flex;gap:8px;flex-wrap:wrap}
+  .adActions button{border:0;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
+  .adOk{background:#42b72a;color:#fff}
+  .adNo{background:#e41e3f;color:#fff}
+  .adGray{background:#e4e6eb;color:#050505}
+  .reportBtn{background:none;border:0;color:#65676b;font-size:13px;cursor:pointer;padding:8px 4px}
+  .modToast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:10001;background:#1c1e21;color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;max-width:90%;box-shadow:0 4px 16px #0005}
+
+  /* ===== Public information and policy links ===== */
+  .cityLegalFooter{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;padding:18px 12px 26px;margin:8px 0 0;background:#fff;border-top:1px solid #e4e6eb;color:#65676b;font-size:12px;line-height:1.6;text-align:center}
+  .cityLegalFooter a{color:#1877f2;text-decoration:none}
+  .cityLegalFooter a:hover{text-decoration:underline}
+  #authGate .gLegal{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 12px;margin:16px 0 28px;font-size:12px;line-height:1.6;text-align:center}
+  #authGate .gLegal a{color:#fff;text-decoration:underline}
+
+
+  /* ===== Single-file legal pages ===== */
+  #cityLegalView{position:fixed;inset:0;z-index:100000;background:#f0f2f5;overflow:auto;color:#1c1e21;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.75}
+  .cityLegalTop{position:sticky;top:0;z-index:2;background:#1877f2;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px #0002}
+  .cityLegalTop span{font-weight:700;font-size:14px}
+  .cityLegalBack{border:0;border-radius:8px;background:#1877f2;color:#fff;padding:10px 14px;font-weight:700;cursor:pointer;margin:12px 0}
+  .cityLegalTop .cityLegalBack{background:#fff;color:#1877f2;margin:0}
+  .cityLegalMain{max-width:820px;margin:22px auto;padding:26px 22px;background:#fff;border-radius:14px;box-shadow:0 2px 10px #0000000c}
+  .cityLegalArticle h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#1c1e21}
+  .cityLegalArticle h2{font-size:19px;margin:24px 0 7px;color:#202124}
+  .cityLegalArticle p,.cityLegalArticle li{font-size:15px}
+  .cityLegalArticle a{color:#1877f2}
+  .cityLegalArticle .muted{color:#65676b;font-size:13px}
+  .cityLegalArticle .notice{background:#f0f6ff;border-left:4px solid #1877f2;padding:12px 14px;border-radius:8px;margin:16px 0}
+  @media(max-width:600px){.cityLegalMain{margin:12px;border-radius:10px;padding:20px 16px}.cityLegalArticle h1{font-size:24px}}
+
+
+  /* ===== City Chat advertising system ===== */
+  .cityAdCard{background:#fff;border:1px solid #e4e6eb;border-radius:12px;margin:8px 0;padding:10px;overflow:hidden}
+  .cityAdLabel{font-size:11px;color:#65676b;font-weight:700;margin-bottom:6px}
+  .cityAdCard img{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:9px}
+  .cityAdCard a{display:block;color:#1877f2;text-decoration:none;font-weight:700;margin-top:7px}
+  .cityAdForm input,.cityAdForm select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d0d3d8;border-radius:9px;margin:5px 0;font:inherit;background:#fff;color:#111}
+  .cityAdHint{font-size:12px;color:#65676b;line-height:1.5}
+  .cityAdPreview{background:#f0f2f5;border-radius:10px;padding:8px;margin-top:8px}
+
 </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <div id="authGate"><div class="gSplash"><div class="gLogo"><svg viewBox="0 0 30 18" aria-hidden="true"><rect width="30" height="18" rx="3" fill="#006a4e"/><circle cx="13.5" cy="9" r="6" fill="#f42a41"/></svg><b>city</b></div></div></div>
 <div id="app">
@@ -641,7 +583,7 @@
       <button class="hbtn" id="settingsBtn" type="button">⚙️ Settings</button>
       <button class="hbtn" id="emBtn" type="button">🏥 জরুরি সেবা</button>
       <button class="hbtn" id="gameBtn" type="button" hidden>🎮 গেম</button>
-      <button class="hbtn" id="cityAiBtn" type="button">🤖 City AI</button>
+      <button class="hbtn" id="adminDashBtn" type="button" hidden>📊 অ্যাডমিন প্যানেল</button>
       <button class="hbtn" id="adminBtn" type="button">🔑 অ্যাডমিন লগইন</button>
     </div>
   </header>
@@ -673,6 +615,15 @@
     <div id="storyRow" class="storyRow"></div>
     <div id="catBar" class="catBar"></div>
     <div id="feedList">নিউজফিড লোড হচ্ছে...</div>
+
+    <footer class="cityLegalFooter" aria-label="সাইটের তথ্য ও নীতিমালা">
+      <a href="#city-legal-about" data-city-legal="about">আমাদের সম্পর্কে</a>
+      <a href="#city-legal-contact" data-city-legal="contact">যোগাযোগ</a>
+      <a href="#city-legal-privacy" data-city-legal="privacy">গোপনীয়তা নীতি</a>
+      <a href="#city-legal-terms" data-city-legal="terms">ব্যবহারের শর্ত</a>
+      <a href="#city-legal-community-guidelines" data-city-legal="community-guidelines">কমিউনিটি নির্দেশিকা</a>
+      <span>© <span class="cityLegalYear"></span> City Chat</span>
+    </footer>
   </section>
   <section id="friendsPanel" class="tabPanel"></section>
   <section id="notifPanel" class="tabPanel"></section>
@@ -991,6 +942,15 @@
       lang.appendChild(a);
     });
     wrap.appendChild(lang);
+    const legal = E("nav", "gLegal");
+    [
+      ["আমাদের সম্পর্কে", "#city-legal-about"],
+      ["যোগাযোগ", "#city-legal-contact"],
+      ["গোপনীয়তা নীতি", "#city-legal-privacy"],
+      ["ব্যবহারের শর্ত", "#city-legal-terms"],
+      ["কমিউনিটি নির্দেশিকা", "#city-legal-community-guidelines"]
+    ].forEach(([label, href]) => { const a = E("a", "", label); a.href = href; a.dataset.cityLegal = href.replace("#city-legal-", ""); legal.appendChild(a); });
+    wrap.appendChild(legal);
     __gate.appendChild(wrap);
   }
 
@@ -1005,8 +965,12 @@
     while (window.__signupBusy) await new Promise(r => setTimeout(r, 120));
     me = user;
     isAdmin = !!user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && user.emailVerified;
-    if (isAdmin) { myName = (user.displayName || "অ্যাডমিন").slice(0, 30); $("adminBtn").style.display = "none"; }
-    else {
+    if (isAdmin) {
+      myName = (user.displayName || "অ্যাডমিন").slice(0, 30);
+      $("adminBtn").style.display = "none";
+      const adb = $("adminDashBtn"); if (adb) { adb.hidden = false; adb.onclick = () => { try { $("menuPop").hidden = true; } catch(_){} __openAdminDashboard(); }; }
+    } else {
+      const adb = $("adminDashBtn"); if (adb) adb.hidden = true;
       if (!user.isAnonymous) {
         try { const m = await getDoc(doc(db, "members", user.uid)); if (m.exists() && m.data().name) { myName = m.data().name; localStorage.setItem("chatName", myName); } } catch (e) {}
       }
@@ -1016,7 +980,7 @@
     $("myAvatar").textContent = (myName || "?").trim().charAt(0).toUpperCase();
     setPhoto($("myAvatar"), user.uid);
     await setDoc(doc(db, "members", user.uid), { name: myName }, { merge: true });
-    if (!started) { started = true; startChat(); watchFeed(); watchFriends(); startDmList(); }
+    if (!started) { started = true; startChat(); watchFeed(); watchFriends(); startDmList(); __watchCityAds(); }
     ensureMyE2EEKeys(user.uid).catch(() => {});
     if (isAdmin) watchMembers();
     beat();
@@ -1109,6 +1073,7 @@
     if (!me) return;
     if (dmUnsub) { dmUnsub(); dmUnsub = null; }
     if (dmChatMetaUnsub) { dmChatMetaUnsub(); dmChatMetaUnsub = null; }
+    closeDmInfoSheet();
     groupChatMode = true;
     activeDmId = "__GROUP__";
     activeFriendUid = null;
@@ -1270,16 +1235,386 @@
     commentUnsubs.set(postId, stop);
   }
 
+
+  // ================= 🛡️ Content moderation + 📊 Analytics (Facebook-style gate) =================
+  // ইউজার আগের মতোই ফ্রি পোস্ট করে; সিস্টেম পোস্ট সেভের আগে স্ক্যান করে।
+  const __MOD_BLOCK = [
+    // severe abuse / hate / crime solicitation (BN+EN) — extend as needed
+    "kill yourself", "kys", "rape", "child porn", "cp link", "terror attack",
+    "মাদারচোদ", "বোনচোদ", "শুয়োরের বাচ্চা", "হিজড়ার বাচ্চা",
+    "মারবো তোকে", "জেনে রেপ", "শিশু পর্ন", "বোমা মারব"
+  ];
+  const __MOD_FLAG = [
+    // spam / scam signals
+    "earn money fast", "work from home $$$", "send bkash", "সেন্ড বিকাশ", "টাকা পাঠাও",
+    "lottery winner", "crypto giveaway", "ফ্রি টাকা পাবেন", "নিশ্চিত আয়", "whatsapp me for job",
+    "investment double", "ডাবল টাকা", "নগদ অফার", "ক্যাশ প্রাইজ"
+  ];
+
+  function __normModText(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[\u200b-\u200d\ufeff]/g, "")
+      .replace(/[০-৯]/g, d => "0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)])
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function __moderationCheck(text) {
+    const t = __normModText(text);
+    if (!t) return { status: "published", reasons: [], score: 0 };
+    const reasons = [];
+    let score = 0;
+    for (const w of __MOD_BLOCK) {
+      if (w && t.includes(__normModText(w))) { reasons.push("block:" + w); score += 100; }
+    }
+    for (const w of __MOD_FLAG) {
+      if (w && t.includes(__normModText(w))) { reasons.push("flag:" + w); score += 25; }
+    }
+    // repeated chars / spammy patterns
+    if (/(.)\1{7,}/.test(t)) { reasons.push("pattern:repeat"); score += 20; }
+    const urls = t.match(/https?:\/\/|www\.|\.com\b|\.xyz\b|bit\.ly|t\.me\//g);
+    if (urls && urls.length >= 3) { reasons.push("pattern:many_links"); score += 30; }
+    if (score >= 100) return { status: "blocked", reasons, score };
+    if (score >= 25) return { status: "pending", reasons, score };
+    return { status: "published", reasons, score };
+  }
+
+  async function __logAnalytics(type, meta = {}) {
+    if (!me) return;
+    try {
+      await addDoc(collection(db, "analytics_events"), {
+        uid: me.uid,
+        name: myName || "",
+        type,
+        meta: meta || {},
+        createdAt: serverTimestamp()
+      });
+    } catch (_) { /* analytics must not break UX */ }
+  }
+
+  function __showModToast(msg) {
+    const old = document.querySelector(".modToast"); if (old) old.remove();
+    const el = document.createElement("div"); el.className = "modToast"; el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+
+  // Ads are stored in Firestore (collection: ads); images are external HTTPS URLs, not Firebase Storage.
+  let __cityAds = [], __cityAdsUnsub = null;
+  const CITY_ADSENSE_CLIENT = ""; // Add your approved ca-pub-xxxxxxxxxxxxxxxx ID only after AdSense approval.
+  const CITY_ADSENSE_TOP_SLOT = "";  // Add the approved top banner ad-unit slot ID.
+  const CITY_ADSENSE_FEED_SLOT = ""; // Add the approved in-feed ad-unit slot ID.
+
+  function __safeHttpsUrl(value) {
+    try { const u = new URL(String(value || "").trim()); return u.protocol === "https:" ? u.href : ""; }
+    catch (_) { return ""; }
+  }
+  function __makeCustomAd(ad) {
+    const wrap = document.createElement("div"); wrap.className = "cityAdCard";
+    const label = document.createElement("div"); label.className = "cityAdLabel"; label.textContent = L("বিজ্ঞাপন", "Advertisement"); wrap.appendChild(label);
+    if (ad.imageUrl) {
+      const img = document.createElement("img"); img.loading = "lazy"; img.alt = ad.title || L("বিজ্ঞাপন", "Advertisement"); img.src = ad.imageUrl; wrap.appendChild(img);
+    }
+    if (ad.title) { const title = document.createElement("div"); title.style.cssText = "font-weight:700;margin-top:7px"; title.textContent = ad.title; wrap.appendChild(title); }
+    if (ad.description) { const desc = document.createElement("div"); desc.style.cssText = "font-size:13px;color:#65676b;margin-top:4px"; desc.textContent = ad.description; wrap.appendChild(desc); }
+    const href = __safeHttpsUrl(ad.targetUrl);
+    if (href) { const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer sponsored"; a.textContent = ad.buttonText || L("বিস্তারিত দেখুন", "Learn more"); wrap.appendChild(a); }
+    return wrap;
+  }
+  function __makeGoogleAd(slot) {
+    if (!CITY_ADSENSE_CLIENT || !slot) return null;
+    if (!document.querySelector("script[data-city-adsense]") && !window.adsbygoogle) {
+      const script = document.createElement("script"); script.async = true; script.crossOrigin = "anonymous";
+      script.dataset.cityAdsense = "1"; script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(CITY_ADSENSE_CLIENT);
+      document.head.appendChild(script);
+    }
+    const wrap = document.createElement("div"); wrap.className = "cityAdCard";
+    const label = document.createElement("div"); label.className = "cityAdLabel"; label.textContent = L("বিজ্ঞাপন", "Advertisement");
+    const ins = document.createElement("ins"); ins.className = "adsbygoogle";
+    ins.style.cssText = "display:block;min-height:90px"; ins.setAttribute("data-ad-client", CITY_ADSENSE_CLIENT); ins.setAttribute("data-ad-slot", slot); ins.setAttribute("data-ad-format", "auto"); ins.setAttribute("data-full-width-responsive", "true");
+    wrap.append(label, ins);
+    requestAnimationFrame(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {} });
+    return wrap;
+  }
+  function __renderAdsIntoFeed() {
+    if (!feedList) return;
+    feedList.querySelectorAll(".cityAdCard").forEach(x => x.remove());
+    const active = __cityAds.filter(a => a.enabled && a.status !== "paused");
+    const topAd = active.find(a => a.placement === "top" || a.placement === "both");
+    if (topAd) feedList.insertBefore(__makeCustomAd(topAd), feedList.firstChild);
+    else { const googleTop = __makeGoogleAd(CITY_ADSENSE_TOP_SLOT); if (googleTop) feedList.insertBefore(googleTop, feedList.firstChild); }
+    const inFeed = active.filter(a => a.placement === "feed" || a.placement === "both");
+    if (!inFeed.length) {
+      const googleSlot = __makeGoogleAd(CITY_ADSENSE_FEED_SLOT);
+      if (googleSlot) { const posts = [...feedList.querySelectorAll("article.postCard[data-post-id]")]; if (posts.length >= 4) posts[3].after(googleSlot); }
+      return;
+    }
+    const posts = [...feedList.querySelectorAll("article.postCard[data-post-id]")];
+    posts.forEach((post, i) => { if ((i + 1) % 4 === 0) post.after(__makeCustomAd(inFeed[Math.floor(i / 4) % inFeed.length])); });
+  }
+  function __watchCityAds() {
+    if (__cityAdsUnsub) __cityAdsUnsub();
+    __cityAdsUnsub = onSnapshot(query(collection(db, "ads"), where("enabled", "==", true), limit(30)), snap => {
+      __cityAds = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (__lastFeedSnap) __renderFeed(__lastFeedSnap);
+    }, err => console.warn("Ads unavailable:", err.code || err.message));
+  }
+  function __buildAdsAdminSection(parent) {
+    const sec = document.createElement("div"); sec.className = "adSec";
+    const h = document.createElement("h3"); h.textContent = L("📢 বিজ্ঞাপন পরিচালনা", "📢 Manage advertisements"); sec.appendChild(h);
+    const hint = document.createElement("div"); hint.className = "cityAdHint";
+    hint.textContent = L("বিজ্ঞাপনের ছবি HTTPS লিংক থেকে দেখানো হবে; Firebase Storage-এ ছবি আপলোড হবে না। Google AdSense চালাতে অনুমোদিত Publisher ID ও Slot ID কোডে বসাতে হবে।", "Ad images are loaded from HTTPS URLs, not Firebase Storage. Google AdSense requires an approved Publisher ID and Slot ID in the code."); sec.appendChild(hint);
+    const form = document.createElement("form"); form.className = "cityAdForm";
+    const field = (placeholder, type="text", required=false) => { const x=document.createElement("input"); x.type=type; x.placeholder=placeholder; x.required=required; return x; };
+    const title=field(L("বিজ্ঞাপনের শিরোনাম", "Ad title"),"text",true);
+    const image=field(L("ছবির HTTPS URL (ঐচ্ছিক)", "Image HTTPS URL (optional)"));
+    const target=field(L("যে ওয়েবসাইটে যাবে তার HTTPS URL", "Destination HTTPS URL"),"url",true);
+    const desc=field(L("ছোট বিবরণ (ঐচ্ছিক)", "Short description (optional)"));
+    const buttonText=field(L("বাটনের লেখা (ঐচ্ছিক)", "Button text (optional)"));
+    const placement=document.createElement("select");
+    [["top",L("ফিডের উপরে", "Top of feed")],["feed",L("প্রতি ৪টি পোস্টের পর", "After every 4 posts")],["both",L("উপরে ও ফিডে", "Top and in feed")]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;placement.appendChild(o);});
+    const submit=document.createElement("button"); submit.type="submit"; submit.className="adOk"; submit.textContent=L("বিজ্ঞাপন যোগ করুন", "Add advertisement");
+    form.append(title,image,target,desc,buttonText,placement,submit); sec.appendChild(form);
+    const list=document.createElement("div"); list.style.marginTop="10px"; list.textContent=L("বিজ্ঞাপন লোড হচ্ছে...", "Loading ads..."); sec.appendChild(list);
+    form.onsubmit=async ev=>{ev.preventDefault(); const imageUrl=image.value.trim()?__safeHttpsUrl(image.value):""; const targetUrl=__safeHttpsUrl(target.value); if(!targetUrl || (image.value.trim()&&!imageUrl)){alert(L("শুধু বৈধ HTTPS লিংক ব্যবহার করুন।","Use valid HTTPS links only."));return;} submit.disabled=true; try{await addDoc(collection(db,"ads"),{title:title.value.trim().slice(0,100),imageUrl,targetUrl,description:desc.value.trim().slice(0,240),buttonText:buttonText.value.trim().slice(0,40),placement:placement.value,enabled:true,createdBy:me.uid,createdAt:serverTimestamp()});form.reset();__showModToast(L("বিজ্ঞাপন যোগ হয়েছে।","Advertisement added."));await loadList();}catch(e){alert(L("বিজ্ঞাপন যোগ হয়নি: ","Could not add ad: ")+(e.code||e.message));}finally{submit.disabled=false;}};
+    async function loadList(){try{const snap=await getDocs(query(collection(db,"ads"),limit(50)));list.innerHTML="";if(snap.empty){list.textContent=L("এখনো কোনো বিজ্ঞাপন নেই।","No ads yet.");return;}snap.forEach(d=>{const a=d.data();const row=document.createElement("div");row.className="adRow";const name=document.createElement("b");name.textContent=(a.title||"Untitled")+" · "+(a.enabled?L("চালু","Active"):L("বন্ধ","Paused"));const meta=document.createElement("div");meta.className="cityAdHint";meta.textContent=(a.placement||"top")+" · "+(a.targetUrl||"");const acts=document.createElement("div");acts.className="adActions";const toggle=document.createElement("button");toggle.className="adGray";toggle.type="button";toggle.textContent=a.enabled?L("বন্ধ করুন","Pause"):L("চালু করুন","Enable");toggle.onclick=async()=>{try{await updateDoc(doc(db,"ads",d.id),{enabled:!a.enabled});await loadList();}catch(e){alert(e.code||e.message);}};const del=document.createElement("button");del.className="adNo";del.type="button";del.textContent=L("মুছুন","Delete");del.onclick=async()=>{if(!confirm(L("এই বিজ্ঞাপন মুছবেন?","Delete this ad?")))return;try{await deleteDoc(doc(db,"ads",d.id));await loadList();}catch(e){alert(e.code||e.message);}};acts.append(toggle,del);row.append(name,meta,acts);list.appendChild(row);});}catch(e){list.textContent=L("বিজ্ঞাপন পড়া যায়নি (Firestore Rules পরীক্ষা করুন): ","Could not read ads (check Firestore Rules): ")+(e.code||e.message);}}
+    loadList(); parent.appendChild(sec);
+  }
+
+  async function __openAdminDashboard() {
+    if (!isAdmin) { alert(L("শুধু অ্যাডমিন এই প্যানেল দেখতে পারবেন।", "Only admin can open this panel.")); return; }
+    const old = document.getElementById("cityAdminPanel"); if (old) old.remove();
+    const ov = document.createElement("div"); ov.id = "cityAdminPanel";
+    const top = document.createElement("div"); top.className = "adTop";
+    const back = document.createElement("button"); back.type = "button"; back.className = "adBack"; back.textContent = "←";
+    back.onclick = () => ov.remove();
+    const ttl = document.createElement("b"); ttl.textContent = L("📊 অ্যাডমিন · মডারেশন ও অ্যানালিটিক্স", "📊 Admin · Moderation & analytics");
+    top.append(back, ttl); ov.appendChild(top);
+
+    const grid = document.createElement("div"); grid.className = "adGrid";
+    const mkStat = (id, label) => {
+      const d = document.createElement("div"); d.className = "adStat";
+      const b = document.createElement("b"); b.id = id; b.textContent = "…";
+      const s = document.createElement("small"); s.textContent = label;
+      d.append(b, s); grid.appendChild(d); return b;
+    };
+    const elUsers = mkStat("adUsers", L("সদস্য (নমুনা)", "Members (sample)"));
+    const elPosts = mkStat("adPosts", L("সাম্প্রতিক পোস্ট", "Recent posts"));
+    const elPend = mkStat("adPend", L("পেন্ডিং রিভিউ", "Pending review"));
+    const elRep = mkStat("adRep", L("খোলা রিপোর্ট", "Open reports"));
+    const elEv = mkStat("adEv", L("ইভেন্ট (নমুনা)", "Events (sample)"));
+    ov.appendChild(grid);
+
+    const secP = document.createElement("div"); secP.className = "adSec";
+    secP.innerHTML = "<h3>" + L("🛡️ মডারেশন কিউ", "🛡️ Moderation queue") + "</h3>";
+    const listP = document.createElement("div"); listP.id = "adModList";
+    listP.textContent = L("লোড হচ্ছে...", "Loading...");
+    secP.appendChild(listP); ov.appendChild(secP);
+
+    const secR = document.createElement("div"); secR.className = "adSec";
+    secR.innerHTML = "<h3>" + L("🚩 ইউজার রিপোর্ট", "🚩 User reports") + "</h3>";
+    const listR = document.createElement("div"); listR.id = "adRepList";
+    listR.textContent = L("লোড হচ্ছে...", "Loading...");
+    secR.appendChild(listR); ov.appendChild(secR);
+
+    const secH = document.createElement("div"); secH.className = "adSec";
+    secH.innerHTML = "<h3>" + L("📈 সাম্প্রতিক অ্যানালিটিক্স ইভেন্ট", "📈 Recent analytics events") + "</h3>";
+    const listH = document.createElement("div"); listH.id = "adEvList";
+    listH.textContent = L("লোড হচ্ছে...", "Loading...");
+    secH.appendChild(listH); ov.appendChild(secH);
+
+    __buildAdsAdminSection(ov);
+
+    const note = document.createElement("div");
+    note.className = "adSec";
+    note.style.fontSize = "13px";
+    note.style.color = "#65676b";
+    note.textContent = L(
+      "ইউজাররা আগের মতোই পোস্ট করে। স্পষ্ট খারাপ কনটেন্ট ব্লক হয়, সন্দেহজনক পোস্ট এখানে আসে, পরিষ্কার পোস্ট সাথে সাথে ফিডে যায়।",
+      "Users still post freely. Clearly harmful content is blocked, suspicious posts land here, clean posts go live immediately."
+    );
+    ov.appendChild(note);
+    document.body.appendChild(ov);
+
+    // load stats (best-effort; needs rules allowing admin reads)
+    try {
+      const ms = await getDocs(query(collection(db, "members"), limit(200)));
+      elUsers.textContent = String(ms.size);
+    } catch (_) { elUsers.textContent = "—"; }
+    try {
+      const ps = await getDocs(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(100)));
+      elPosts.textContent = String(ps.size);
+      let pend = 0;
+      listP.innerHTML = "";
+      const pendingDocs = [];
+      ps.forEach(d => {
+        const p = d.data();
+        const st = (p.moderation && p.moderation.status) || "published";
+        if (st === "pending") { pend++; pendingDocs.push({ id: d.id, ...p }); }
+      });
+      elPend.textContent = String(pend);
+      if (!pendingDocs.length) {
+        listP.textContent = L("কোনো পেন্ডিং পোস্ট নেই।", "No pending posts.");
+      } else {
+        pendingDocs.forEach(p => {
+          const row = document.createElement("div"); row.className = "adRow";
+          const head = document.createElement("div");
+          head.innerHTML = "<b></b> · <span style='color:#65676b;font-size:12px'></span>";
+          head.querySelector("b").textContent = p.name || "—";
+          head.querySelector("span").textContent = (p.moderation && p.moderation.reasons || []).join(", ").slice(0, 80);
+          const body = document.createElement("div");
+          body.style.whiteSpace = "pre-wrap";
+          body.style.fontSize = "14px";
+          body.textContent = (p.text || "").slice(0, 400) || L("(শুধু ছবি/পোল)", "(image/poll only)");
+          const acts = document.createElement("div"); acts.className = "adActions";
+          const ok = document.createElement("button"); ok.className = "adOk"; ok.type = "button";
+          ok.textContent = L("অনুমোদন", "Approve");
+          ok.onclick = async () => {
+            try {
+              await updateDoc(doc(db, "posts", p.id), {
+                "moderation.status": "published",
+                "moderation.reviewedAt": serverTimestamp(),
+                "moderation.reviewedBy": me.uid
+              });
+              __logAnalytics("mod_approve", { postId: p.id });
+              row.remove();
+              elPend.textContent = String(Math.max(0, (parseInt(elPend.textContent) || 1) - 1));
+            } catch (e) { alert(e.code || e.message); }
+          };
+          const no = document.createElement("button"); no.className = "adNo"; no.type = "button";
+          no.textContent = L("ব্লক", "Block");
+          no.onclick = async () => {
+            try {
+              await updateDoc(doc(db, "posts", p.id), {
+                "moderation.status": "blocked",
+                "moderation.reviewedAt": serverTimestamp(),
+                "moderation.reviewedBy": me.uid
+              });
+              __logAnalytics("mod_block", { postId: p.id });
+              row.remove();
+              elPend.textContent = String(Math.max(0, (parseInt(elPend.textContent) || 1) - 1));
+            } catch (e) { alert(e.code || e.message); }
+          };
+          acts.append(ok, no);
+          row.append(head, body, acts);
+          listP.appendChild(row);
+        });
+      }
+    } catch (e) {
+      listP.textContent = L("পোস্ট লোড যায়নি: ", "Could not load posts: ") + (e.code || "");
+      elPosts.textContent = "—"; elPend.textContent = "—";
+    }
+    try {
+      const rs = await getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc"), limit(50)));
+      listR.innerHTML = "";
+      let openReps = 0;
+      const repDocs = [];
+      rs.forEach(d => {
+        const x = d.data();
+        if ((x.status || "open") === "open") { openReps++; repDocs.push({ id: d.id, ...x }); }
+      });
+      elRep.textContent = String(openReps);
+      if (!repDocs.length) {
+        listR.textContent = L("কোনো খোলা রিপোর্ট নেই।", "No open reports.");
+      } else {
+        repDocs.forEach(r => {
+          const row = document.createElement("div"); row.className = "adRow";
+          const head = document.createElement("div");
+          head.innerHTML = "<b></b> · <span style='color:#65676b;font-size:12px'></span>";
+          head.querySelector("b").textContent = r.byName || L("সদস্য", "Member");
+          head.querySelector("span").textContent = r.reason ? L("কারণ: ", "Reason: ") + r.reason : L("কারণ উল্লেখ নেই", "No reason given");
+          const body = document.createElement("div");
+          body.style.whiteSpace = "pre-wrap";
+          body.style.fontSize = "14px";
+          body.textContent = r.textSnap || L("(পোস্ট আইডি: ", "(Post ID: ") + (r.postId || "") + ")";
+          const acts = document.createElement("div"); acts.className = "adActions";
+          const blk = document.createElement("button"); blk.className = "adNo"; blk.type = "button";
+          blk.textContent = L("পোস্ট ব্লক", "Block post");
+          blk.onclick = async () => {
+            try {
+              if (r.postId) {
+                await updateDoc(doc(db, "posts", r.postId), {
+                  "moderation.status": "blocked",
+                  "moderation.reviewedAt": serverTimestamp(),
+                  "moderation.reviewedBy": me.uid
+                });
+              }
+              await updateDoc(doc(db, "reports", r.id), {
+                status: "resolved",
+                reviewedAt: serverTimestamp(),
+                reviewedBy: me.uid
+              });
+              __logAnalytics("report_block", { reportId: r.id, postId: r.postId || "" });
+              row.remove();
+              elRep.textContent = String(Math.max(0, (parseInt(elRep.textContent) || 1) - 1));
+            } catch (e) { alert(e.code || e.message); }
+          };
+          const dis = document.createElement("button"); dis.className = "adGray"; dis.type = "button";
+          dis.textContent = L("বাতিল", "Dismiss");
+          dis.onclick = async () => {
+            try {
+              await updateDoc(doc(db, "reports", r.id), {
+                status: "dismissed",
+                reviewedAt: serverTimestamp(),
+                reviewedBy: me.uid
+              });
+              __logAnalytics("report_dismiss", { reportId: r.id });
+              row.remove();
+              elRep.textContent = String(Math.max(0, (parseInt(elRep.textContent) || 1) - 1));
+            } catch (e) { alert(e.code || e.message); }
+          };
+          acts.append(blk, dis);
+          row.append(head, body, acts);
+          listR.appendChild(row);
+        });
+      }
+    } catch (e) {
+      listR.textContent = L("রিপোর্ট লোড যায়নি: ", "Could not load reports: ") + (e.code || "");
+      elRep.textContent = "—";
+    }
+    try {
+      const es = await getDocs(query(collection(db, "analytics_events"), orderBy("createdAt", "desc"), limit(30)));
+      elEv.textContent = String(es.size);
+      listH.innerHTML = "";
+      if (es.empty) listH.textContent = L("এখনো কোনো ইভেন্ট নেই।", "No events yet.");
+      else es.forEach(d => {
+        const x = d.data();
+        const row = document.createElement("div"); row.className = "adRow";
+        row.style.fontSize = "13px";
+        row.textContent = (x.type || "?") + " · " + (x.name || x.uid || "") + " · " + JSON.stringify(x.meta || {}).slice(0, 60);
+        listH.appendChild(row);
+      });
+    } catch (e) {
+      listH.textContent = L("অ্যানালিটিক্স লোড যায়নি (Rules লাগতে পারে): ", "Analytics failed (rules may be needed): ") + (e.code || "");
+      elEv.textContent = "—";
+    }
+  }
+
   let __lastFeedSnap = null;
   function __renderFeed(snap) {
+      const savedDrafts = new Map();
+      let focusedPostId = null, selStart = null, selEnd = null;
+      const prevScroll = feedPanel.scrollTop;
+      feedList.querySelectorAll("article.postCard[data-post-id]").forEach(cardEl => {
+        const pid = cardEl.dataset.postId;
+        const inp = cardEl.querySelector(".commentForm input");
+        if (!pid || !inp) return;
+        if (inp.value) savedDrafts.set(pid, inp.value);
+        if (document.activeElement === inp) {
+          focusedPostId = pid;
+          selStart = inp.selectionStart;
+          selEnd = inp.selectionEnd;
+        }
+      });
       commentUnsubs.forEach(unsub => unsub());
       commentUnsubs.clear();
       feedList.innerHTML = "";
-      if (snap.empty) { feedList.textContent = __t("এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি তুমি করো!"); return; }
+      if (snap.empty) { feedList.textContent = __t("এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি তুমি করো!"); __renderAdsIntoFeed(); return; }
       snap.forEach(postDoc => {
         const post = postDoc.data();
         if (!__postMatches(post)) return;
-        const card = document.createElement("article"); card.className = "postCard" + (post.category === "ঘোষণা" ? " annCard" : "");
+        const card = document.createElement("article"); card.className = "postCard" + (post.category === "ঘোষণা" ? " annCard" : ""); card.dataset.postId = postDoc.id;
         const meta = document.createElement("div"); meta.className = "postHead";
         const nmText = post.name || __t2("সদস্য");
         const av = document.createElement("div"); av.className = "avatar"; av.textContent = nmText.trim().charAt(0).toUpperCase(); av.style.background = colorFor(nmText); setPhoto(av, post.uid, nmText);
@@ -1287,6 +1622,16 @@
         const nm = document.createElement("div"); nm.className = "postName"; nm.textContent = nmText; nm.onclick = () => openProfile(post.uid, nmText);
         const tm = document.createElement("div"); tm.className = "postTime"; tm.textContent = (post.createdAt?.toDate ? post.createdAt.toDate().toLocaleString(__LOC) : __t("এখন")) + " · 🌐";
         who.append(nm, tm); { const ct = __catChip(post); if (ct) nm.appendChild(ct); }
+        {
+          const st = (post.moderation && post.moderation.status) || "published";
+          if (st === "pending" || st === "blocked") {
+            const mb = document.createElement("span");
+            mb.className = "modBadge " + (st === "pending" ? "pending" : "blocked");
+            mb.textContent = st === "pending" ? L("রিভিউ চলছে", "In review") : L("ব্লক করা", "Blocked");
+            nm.appendChild(mb);
+            card.classList.add(st === "pending" ? "pendingCard" : "blockedCard");
+          }
+        }
         if (post.uid === me.uid) { const vv = document.createElement("div"); vv.className = "postTime"; vv.textContent = "👁 ..."; who.appendChild(vv); countViews(postDoc.id, vv); }
         else watchView(card, postDoc.id);
         meta.append(av, who);
@@ -1307,7 +1652,30 @@
         like.textContent = (liked ? "❤️" : "🤍") + __t(" লাইক (") + (post.likes?.length || 0) + ")";
         like.onclick = async () => { try { await updateDoc(doc(db,"posts",postDoc.id), {likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid)}); } catch(e) { alert(__t("লাইক করা যায়নি: ")+e.code); } };
         const commentCount = document.createElement("button"); commentCount.textContent = __t("💬 কমেন্ট");
-        actions.append(like, commentCount);
+        const report = document.createElement("button");
+        report.className = "reportBtn";
+        report.type = "button";
+        report.textContent = L("রিপোর্ট", "Report");
+        report.onclick = async () => {
+          if (post.uid === me.uid) { alert(L("নিজের পোস্ট রিপোর্ট করা যায় না।", "You can’t report your own post.")); return; }
+          const reason = prompt(L("রিপোর্টের কারণ লিখুন (ঐচ্ছিক):", "Reason for report (optional):"), "");
+          if (reason === null) return;
+          try {
+            await addDoc(collection(db, "reports"), {
+              postId: postDoc.id,
+              postUid: post.uid,
+              by: me.uid,
+              byName: myName,
+              reason: String(reason || "").slice(0, 200),
+              textSnap: String(post.text || "").slice(0, 180),
+              createdAt: serverTimestamp(),
+              status: "open"
+            });
+            __logAnalytics("post_report", { postId: postDoc.id });
+            __showModToast(L("রিপোর্ট পাঠানো হয়েছে। ধন্যবাদ।", "Report submitted. Thank you."));
+          } catch (e) { alert(L("রিপোর্ট যায়নি: ", "Report failed: ") + (e.code || "")); }
+        };
+        actions.append(like, commentCount, report);
         const comments = document.createElement("div"); comments.className = "commentList";
         const isOpen = openCommentPosts.has(postDoc.id);
         comments.hidden = !isOpen;
@@ -1330,13 +1698,22 @@
           bindCommentStream(postDoc.id, comments);
           form.querySelector("input").focus();
         };
+        if (savedDrafts.has(postDoc.id)) input.value = savedDrafts.get(postDoc.id);
         card.append(actions,comments,form); feedList.appendChild(card);
+        if (focusedPostId === postDoc.id) {
+          input.focus();
+          if (selStart !== null && selEnd !== null) {
+            try { input.setSelectionRange(selStart, selEnd); } catch (_) {}
+          }
+        }
       });
-      if (!feedList.children.length) feedList.textContent = L("এই ক্যাটাগরিতে এখনো কোনো পোস্ট নেই।", "No posts in this category yet.");
+      feedPanel.scrollTop = prevScroll;
+      if (!feedList.querySelector("article.postCard[data-post-id]")) feedList.textContent = L("এই ক্যাটাগরিতে এখনো কোনো পোস্ট নেই।", "No posts in this category yet.");
+      __renderAdsIntoFeed();
   }
   function watchFeed() {
     if (unsubFeed) unsubFeed();
-    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(30));
+    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(50));
     unsubFeed = onSnapshot(q, snap => { __lastFeedSnap = snap; __renderFeed(snap); 
     }, err => { feedList.textContent=__t("নিউজফিড লোড হয়নি: ")+err.code+__t(" — Firestore Rules আপডেট করতে হবে।"); });
   }
@@ -1346,16 +1723,46 @@
     if(!value && !pendingPostImage && !pollOpts) { alert(__t("পোস্টের লেখা বা ছবি দিন।")); return; }
     const catVal = $("postCat").value || "সাধারণ";
     if (catVal === "ঘোষণা" && !isAdmin) { alert(L("শুধু অ্যাডমিন ঘোষণা দিতে পারবেন।", "Only the admin can post announcements.")); return; }
+
+    // Facebook-like: user posts freely; gate runs before save
+    const mod = isAdmin ? { status: "published", reasons: [], score: 0 } : __moderationCheck(value);
+    if (mod.status === "blocked") {
+      __showModToast(L(
+        "এই পোস্টটি কমিউনিটি নির্দেশিকা মেনে না চলার কারণে প্রকাশ করা যায়নি।",
+        "This post could not be published because it doesn’t follow the community guidelines."
+      ));
+      __logAnalytics("post_blocked", { score: mod.score, reasons: mod.reasons.slice(0, 5) });
+      return;
+    }
+
     const btn=$("publishPost"); btn.disabled=true;
     try {
       const payload = {uid:me.uid,name:myName,text:value,likes:[],createdAt:serverTimestamp()};
       payload.category = catVal; if (pollOpts) payload.poll = { options: pollOpts };
       if (pendingPostImage) payload.image = pendingPostImage;
+      payload.moderation = {
+        status: mod.status,
+        score: mod.score,
+        reasons: mod.reasons.slice(0, 8),
+        checkedAt: serverTimestamp()
+      };
       await addDoc(collection(db,"posts"),payload);
+      await __logAnalytics(mod.status === "pending" ? "post_pending" : "post_create", {
+        category: catVal,
+        hasImage: !!pendingPostImage,
+        hasPoll: !!pollOpts,
+        score: mod.score
+      });
       field.value="";
       __resetPoll();
       $("postPreviewClear").click();
       $("composerBox").classList.remove("open");
+      if (mod.status === "pending") {
+        __showModToast(L(
+          "পোস্টটি রিভিউয়ের জন্য পাঠানো হয়েছে। অনুমোদনের পর ফিডে দেখা যাবে।",
+          "Your post was sent for review. It will appear in the feed after approval."
+        ));
+      }
     }
     catch(e) { alert(__t("পোস্ট করা যায়নি: ")+e.code+__t(" — Firestore Rules আপডেট করতে হবে।")); }
     finally { btn.disabled=false; }
@@ -1924,13 +2331,27 @@
       friendsOf(uid).then(m => { friends = m; })
     ]);
     if (tok !== profTok) return;
+    const canViewPost = (p) => {
+      const st = (p.moderation && p.moderation.status) || "published";
+      if (st === "blocked" || st === "pending") return !!(me && (p.uid === me.uid || isAdmin));
+      return true;
+    };
+    docs = docs.filter(canViewPost);
     docs.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
     if (own) curProf = prof;
     const nmStr = own ? myName : (prof.name || name || __t2("সদস্য"));
     let pinned = null;
     if (prof.pinned) {
       pinned = docs.find(p => p.id === prof.pinned) || null;
-      if (!pinned) { try { const ps = await getDoc(doc(db, "posts", prof.pinned)); if (ps.exists() && ps.data().uid === uid) pinned = { id: ps.id, ...ps.data({ serverTimestamps: "estimate" }) }; } catch (e) {} }
+      if (!pinned) {
+        try {
+          const ps = await getDoc(doc(db, "posts", prof.pinned));
+          if (ps.exists() && ps.data().uid === uid) {
+            const cand = { id: ps.id, ...ps.data({ serverTimestamps: "estimate" }) };
+            if (canViewPost(cand)) pinned = cand;
+          }
+        } catch (e) {}
+      }
       if (tok !== profTok) return;
     }
     pane.innerHTML = "";
@@ -2033,7 +2454,14 @@
     const postCard = (po, isPinned) => {
       const c = mk("article", "postCard"), h = mk("div", "postHead"), w = mk("div");
       const a2 = mk("div", "avatar"); paintAvatar(a2, nmStr, prof.photo);
-      w.append(mk("div", "postName", nmStr), mk("div", "postTime", (po.createdAt?.toDate ? po.createdAt.toDate().toLocaleString(__LOC) : __t("এখন")) + " · 🌐"));
+      const pnm = mk("div", "postName", nmStr);
+      const pst = (po.moderation && po.moderation.status) || "published";
+      if (pst === "pending" || pst === "blocked") {
+        const mb = mk("span", "modBadge " + pst, pst === "pending" ? L("রিভিউ চলছে", "In review") : L("ব্লক করা", "Blocked"));
+        pnm.appendChild(mb);
+        c.classList.add(pst === "pending" ? "pendingCard" : "blockedCard");
+      }
+      w.append(pnm, mk("div", "postTime", (po.createdAt?.toDate ? po.createdAt.toDate().toLocaleString(__LOC) : __t("এখন")) + " · 🌐"));
       if (own) { const v = mk("div", "postTime", "👁 ..."); w.appendChild(v); countViews(po.id, v); }
       h.append(a2, w);
       if (own) {
@@ -2233,6 +2661,9 @@
   }
   function showDmList() {
     if (dmUnsub) { dmUnsub(); dmUnsub = null; }
+    if (dmChatMetaUnsub) { dmChatMetaUnsub(); dmChatMetaUnsub = null; }
+    closeDmInfoSheet();
+    groupChatMode = false;
     activeDmId = null; activeFriendUid = null;
     $("dmChatView").style.display = "none"; $("dmListView").style.display = "flex";
     renderDmList();
@@ -2302,8 +2733,8 @@
     return { privateKey, publicKey, pubJwk };
   }
 
-  async function getPeerPubKey(fuid) {
-    if (e2eePubCache.has(fuid)) return e2eePubCache.get(fuid);
+  async function getPeerPubKey(fuid, force = false) {
+    if (!force && e2eePubCache.has(fuid)) return e2eePubCache.get(fuid);
     const mem = await getMember(fuid, true);
     if (!mem?.e2eePub) return null;
     try {
@@ -2313,12 +2744,12 @@
     } catch (e) { return null; }
   }
 
-  async function getSharedAesKey(fuid) {
+  async function getSharedAesKey(fuid, force = false) {
     if (!me || !fuid) return null;
     const cacheId = me.uid + "_" + fuid;
-    if (e2eeSharedCache.has(cacheId)) return e2eeSharedCache.get(cacheId);
+    if (!force && e2eeSharedCache.has(cacheId)) return e2eeSharedCache.get(cacheId);
     const mine = await ensureMyE2EEKeys(me.uid);
-    const peerJwk = await getPeerPubKey(fuid);
+    const peerJwk = await getPeerPubKey(fuid, force);
     if (!mine || !peerJwk) return null;
 
     const peerKey = await crypto.subtle.importKey("jwk", peerJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
@@ -2344,17 +2775,25 @@
 
   async function decryptDmText(fuid, encObj) {
     if (!encObj || !encObj.iv || !encObj.ct) return null;
-    const key = await getSharedAesKey(fuid);
-    if (!key) return null;
-    try {
+    const tryDecrypt = async (key) => {
+      if (!key) return null;
       const plainBuf = await crypto.subtle.decrypt(
         { name: "AES-GCM", iv: bytesFromB64(encObj.iv) },
         key,
         bytesFromB64(encObj.ct)
       );
       return new TextDecoder().decode(plainBuf);
+    };
+    try {
+      return await tryDecrypt(await getSharedAesKey(fuid, false));
     } catch (e) {
-      return null;
+      try {
+        if (me) e2eeSharedCache.delete(me.uid + "_" + fuid);
+        e2eePubCache.delete(fuid);
+        return await tryDecrypt(await getSharedAesKey(fuid, true));
+      } catch (e2) {
+        return null;
+      }
     }
   }
 
@@ -2534,6 +2973,8 @@
 
   function openDm(fuid, fname) {
     if (!me || fuid === me.uid) return;
+    groupChatMode = false;
+    closeDmInfoSheet();
     dmPanel.classList.add("open");
     activeFriendUid = fuid; activeFriendName = fname || __t2("বন্ধু"); activeDmId = [me.uid, fuid].sort().join("_");
     dmFriendSeenMs = 0;
@@ -2650,22 +3091,23 @@
   }
 
   async function sendDm(imageData = "") {
+    const imgStr = typeof imageData === "string" ? imageData : "";
     const text = $("dmText").value.trim();
-    if ((!text && !imageData) || !activeDmId) return;
+    if ((!text && !imgStr) || !activeDmId) return;
     if (groupChatMode || activeDmId === "__GROUP__") {
-      if (imageData && imageData.length > 165000) {
+      if (imgStr && imgStr.length > 165000) {
         alert(__t("ছবির আকার বেশি। ছোট ছবি দিন।"));
         return;
       }
       const payload = { uid: me.uid, name: myName, text, createdAt: serverTimestamp() };
-      if (imageData) payload.image = imageData;
+      if (imgStr) payload.image = imgStr;
       try {
         await addDoc(collection(db, "messages"), payload);
-        if (!imageData) $("dmText").value = "";
+        if (!imgStr) $("dmText").value = "";
       } catch (e) { alert(__t("মেসেজ যায়নি: ") + e.code); }
       return;
     }
-    if (!activeFriendUid || imageData) return;
+    if (!activeFriendUid || imgStr) return;
     try {
       const enc = await encryptDmText(activeFriendUid, text);
       if (!enc) {
@@ -2694,7 +3136,7 @@
     } catch (e) { alert(__t("মেসেজ যায়নি: ") + e.code); }
   }
   $("dmText").addEventListener("input", pulseTypingState);
-  $("dmSend").onclick = sendDm;
+  $("dmSend").onclick = () => sendDm();
   $("dmText").addEventListener("keydown", e => { if (e.key === "Enter") sendDm(); });
   $("dmPhotoBtn").onclick = () => {
     if (!groupChatMode) { alert(__t("গ্রুপ চ্যাটে ছবি পাঠানো যাবে।")); return; }
@@ -4082,6 +4524,10 @@
     });
     document.body.appendChild(ov);
   }
+
+  const __adEarly = document.getElementById("adminDashBtn");
+  if (__adEarly) __adEarly.onclick = () => { if (typeof __openAdminDashboard === "function") __openAdminDashboard(); };
+
   const __sb = document.getElementById("settingsBtn");
   if (__sb) { __sb.textContent = "⚙️ " + L("সেটিংস ও প্রাইভেসি", "Settings & privacy"); __sb.onclick = openSettings; }
 
@@ -4089,6 +4535,13 @@
   let __feedFilter = "সব";
   const __CATS = [["সব", "সব পোস্ট", "All posts"], ["সাধারণ", "সাধারণ আলোচনা", "General"], ["সাহায্য", "সাহায্য / প্রশ্ন", "Help / Questions"], ["ঘোষণা", "📢 ঘোষণা", "📢 Announcements"], ["__poll", "📊 পোল", "📊 Polls"]];
   function __postMatches(post) {
+    const st = (post.moderation && post.moderation.status) || "published";
+    // Facebook-style: public feed shows published only; author sees own pending; admin sees all non-blocked (blocked only to author/admin)
+    if (st === "blocked") {
+      if (!(me && (post.uid === me.uid || isAdmin))) return false;
+    } else if (st === "pending") {
+      if (!(me && (post.uid === me.uid || isAdmin))) return false;
+    }
     if (__feedFilter === "সব") return true;
     if (__feedFilter === "__poll") return !!post.poll;
     return (post.category || "সাধারণ") === __feedFilter;
@@ -4203,95 +4656,9 @@
   const __em = document.getElementById("emBtn");
   if (__em) { __em.textContent = "🏥 " + L("জরুরি সেবা", "Emergency services"); __em.onclick = openEmergency; }
 
-</script>
-
-  <!-- 🤖 City AI ভাসমান উইজেট -->
-  <button id="cityAiFab" type="button" title="City AI">🤖 City AI</button>
-  <div id="cityAiPanel" aria-live="polite">
-    <div class="cityAiHead">
-      <span>🤖 City AI</span>
-      <button id="cityAiClose" type="button" title="বন্ধ করুন">✕</button>
-    </div>
-    <div id="cityAiMsgs">
-      <div class="cityAiBubble bot">আসসালামু আলাইকুম! আমি City AI — City-BD প্ল্যাটফর্মে আপনাকে কীভাবে সাহায্য করতে পারি?</div>
-    </div>
-    <form id="cityAiForm">
-      <input id="cityAiInput" type="text" maxlength="1000" placeholder="City AI-কে প্রশ্ন করুন..." autocomplete="off">
-      <button id="cityAiSend" type="submit">পাঠান</button>
-    </form>
-  </div>
-
-<script>
-
-  // ================= 🤖 City AI ক্লায়েন্ট কানেক্টর (netlify/functions/ask-ai.js) =================
-  (function initCityAiWidget() {
-    const fab = document.getElementById("cityAiFab");
-    const panel = document.getElementById("cityAiPanel");
-    const closeBtn = document.getElementById("cityAiClose");
-    const form = document.getElementById("cityAiForm");
-    const input = document.getElementById("cityAiInput");
-    const msgs = document.getElementById("cityAiMsgs");
-    const menuBtn = document.getElementById("cityAiBtn");
-    if (!fab || !panel || !form || !input || !msgs) return;
-
-    const history = [];
-
-    function appendBubble(role, text) {
-      const div = document.createElement("div");
-      div.className = "cityAiBubble " + role;
-      div.textContent = text;
-      msgs.appendChild(div);
-      msgs.scrollTop = msgs.scrollHeight;
-      return div;
-    }
-
-    function togglePanel(forceOpen) {
-      const next = typeof forceOpen === "boolean" ? forceOpen : !panel.classList.contains("open");
-      panel.classList.toggle("open", next);
-      if (next) input.focus();
-    }
-
-    fab.onclick = () => togglePanel();
-    if (closeBtn) closeBtn.onclick = () => togglePanel(false);
-    if (menuBtn) menuBtn.onclick = () => togglePanel(true);
-
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      const promptText = input.value.trim();
-      if (!promptText) return;
-      input.value = "";
-      appendBubble("user", promptText);
-      const thinkingEl = appendBubble("bot", "ভাবছি...");
-      const sendBtn = document.getElementById("cityAiSend");
-      if (sendBtn) sendBtn.disabled = true;
-
-      try {
-        const res = await fetch("/.netlify/functions/ask-ai", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt: promptText,
-            history: history.slice(-8),
-            userName: (typeof myName === "string" && myName) ? myName : ""
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          thinkingEl.textContent = data.error || "দুঃখিত, এই মুহূর্তে City AI-এর উত্তর আনা যাচ্ছে না।";
-          return;
-        }
-        const reply = data.reply || data.answer || data.text || "কোনো উত্তর পাওয়া যায়নি।";
-        thinkingEl.textContent = reply;
-        history.push({ role: "user", text: promptText }, { role: "model", text: reply });
-      } catch (err) {
-        thinkingEl.textContent = "নেটওয়ার্ক বা ফাংশন সংযোগে সমস্যা হয়েছে।";
-      } finally {
-        if (sendBtn) sendBtn.disabled = false;
-      }
-    };
-  })();
 
 </script>
+
 <script>
   // তীর চাপলে মেনু খোলে/বন্ধ হয়, লাল সংখ্যা = মোট নতুন
   (function () {
@@ -4303,5 +4670,70 @@
     count();
   })();
 </script>
+<script>
+  document.querySelectorAll(".cityLegalYear").forEach(el => { el.textContent = new Date().getFullYear(); });
+</script>
+
+<div id="cityLegalView" hidden aria-live="polite">
+  <div class="cityLegalTop"><button type="button" class="cityLegalBack" data-city-legal-back>← City Chat-এ ফিরে যান</button><span>City Chat · তথ্য ও নীতিমালা</span></div>
+  <main class="cityLegalMain"><article class="cityLegalArticle" id="city-legal-about" data-city-legal-page="about" hidden><h1>আমাদের সম্পর্কে</h1><p class="muted">সর্বশেষ হালনাগাদ: ১৭ ডিসেম্বর ২০২৬</p>
+<p><strong>City Chat</strong> একটি অনলাইন কমিউনিটি প্ল্যাটফর্ম। এখানে সদস্যরা একে অপরের সঙ্গে যোগাযোগ, পোস্ট ও ছবি শেয়ার, বন্ধু তৈরি, গ্রুপে আলোচনা এবং উপলভ্য গেম খেলতে পারেন।</p>
+<h2>আমাদের উদ্দেশ্য</h2><p>সহজ ও ব্যবহারবান্ধব একটি জায়গায় মানুষকে যুক্ত করা, স্থানীয় ও সাধারণ বিষয় নিয়ে আলোচনা উৎসাহিত করা এবং ইতিবাচক অনলাইন কমিউনিটি গড়ে তোলা।</p>
+<h2>প্ল্যাটফর্মে কী আছে</h2><ul><li>সদস্য প্রোফাইল ও বন্ধু সংযোগ</li><li>নিউজফিড, পোস্ট, মন্তব্য ও প্রতিক্রিয়া</li><li>ব্যক্তিগত ও গ্রুপ মেসেজ</li><li>ছবি ও স্টোরি শেয়ার করার সুবিধা</li><li>উপলভ্য অনলাইন ও একক-ডিভাইস গেম</li></ul>
+<h2>স্বাধীনতা ও দায়িত্ব</h2><p>City Chat কোনো সরকারি সংস্থা বা সরকারি সেবার ওয়েবসাইট নয়। সদস্যদের তৈরি কনটেন্ট তাঁদের নিজস্ব মতামত; তা সবসময় City Chat-এর মতামত নয়। নিরাপদ ও সম্মানজনক পরিবেশ বজায় রাখতে আমাদের <a data-city-legal="community-guidelines" href="#city-legal-community-guidelines">কমিউনিটি নির্দেশিকা</a> অনুসরণ করুন।</p>
+<p>প্রশ্ন বা পরামর্শ জানাতে <a data-city-legal="contact" href="#city-legal-contact">যোগাযোগ</a> পেজ দেখুন।</p>
+<button type="button" class="cityLegalBack" data-city-legal-back>← City Chat-এ ফিরে যান</button></article><article class="cityLegalArticle" id="city-legal-contact" data-city-legal-page="contact" hidden><h1>যোগাযোগ</h1><p class="muted">সর্বশেষ হালনাগাদ: ১৭ ডিসেম্বর ২০২৬</p>
+<p>City Chat সম্পর্কে প্রশ্ন, প্রযুক্তিগত সমস্যা, গোপনীয়তা-সংক্রান্ত অনুরোধ, কনটেন্ট রিপোর্ট বা পরামর্শ জানাতে নিচের ইমেইলে যোগাযোগ করুন।</p>
+<h2>ইমেইল</h2><p><a class="contact" href="mailto:city37215@gmail.com?subject=City%20Chat%20Support">city37215@gmail.com-এ ইমেইল করুন</a></p>
+<p>ইমেইলে সমস্যার বিবরণ, প্রাসঙ্গিক পেজের লিংক এবং প্রয়োজন হলে স্ক্রিনশট দিন। নিরাপত্তার কারণে পাসওয়ার্ড, OTP বা API key কখনো পাঠাবেন না।</p>
+<h2>কনটেন্ট রিপোর্ট</h2><p>কোনো পোস্ট, ছবি, মন্তব্য বা অ্যাকাউন্ট আমাদের নির্দেশিকা ভঙ্গ করলে সংশ্লিষ্ট কনটেন্টের লিংকসহ ইমেইলে রিপোর্ট করুন। জরুরি ঝুঁকি থাকলে স্থানীয় জরুরি সেবার সাহায্য নিন।</p>
+<h2>সাড়া দেওয়ার সময়</h2><p>আমরা যত দ্রুত সম্ভব উত্তর দেওয়ার চেষ্টা করি। তবে নির্দিষ্ট সময়ের মধ্যে উত্তর দেওয়ার নিশ্চয়তা দেওয়া যাচ্ছে না।</p>
+<button type="button" class="cityLegalBack" data-city-legal-back>← City Chat-এ ফিরে যান</button></article><article class="cityLegalArticle" id="city-legal-privacy" data-city-legal-page="privacy" hidden><h1>গোপনীয়তা নীতি</h1><p class="muted">সর্বশেষ হালনাগাদ: ১৭ ডিসেম্বর ২০২৬</p>
+<div class="notice">এই নীতি City Chat-এর বর্তমান ওয়েব অ্যাপের ফিচার এবং ব্যবহৃত পরিষেবার ভিত্তিতে লেখা। অ্যাপের ফিচার বা তৃতীয় পক্ষের পরিষেবা বদলালে নীতিও হালনাগাদ হতে পারে।</div>
+<h2>১. কোন তথ্য নেওয়া হতে পারে</h2><ul><li><strong>অ্যাকাউন্ট:</strong> নাম, ইমেইল, ফোন নম্বর এবং লগইন/অ্যাকাউন্ট সংক্রান্ত তথ্য।</li><li><strong>প্রোফাইল:</strong> ব্যবহারকারী নিজে দিলে ছবি, বায়ো, আগ্রহ, অবস্থান/ঠিকানা, জন্মতারিখ ও অন্যান্য প্রোফাইল তথ্য। কিছু তথ্যের দৃশ্যমানতা বন্ধু বা অ্যাপের সেটিংসের ওপর নির্ভর করে।</li><li><strong>ব্যবহারকারীর কনটেন্ট:</strong> পোস্ট, মন্তব্য, ছবি, স্টোরি, প্রতিক্রিয়া, গ্রুপ কনটেন্ট এবং মেসেজ।</li><li><strong>প্রযুক্তিগত/ব্যবহার তথ্য:</strong> ব্রাউজার বা ডিভাইসের কিছু তথ্য, পেজ ব্যবহার এবং সাইটের কার্যকারিতা-সংক্রান্ত তথ্য।</li><li><strong>ব্রাউজার স্টোরেজ:</strong> ভাষা, থিম, ডেটা-সেভার পছন্দ, সাম্প্রতিক অ্যাকাউন্টের তালিকা ও কিছু অ্যাপ-অবস্থা আপনার ডিভাইসে Local Storage/Session Storage-এ রাখা হতে পারে।</li></ul>
+<h2>২. তথ্য কীভাবে ব্যবহার হয়</h2><p>অ্যাকাউন্ট পরিচালনা, লগইন, প্রোফাইল দেখানো, পোস্ট ও মেসেজ সরবরাহ, বন্ধু ও নোটিফিকেশন ফিচার চালানো, নিরাপত্তা ও অপব্যবহার প্রতিরোধ, সমস্যা সমাধান এবং পরিষেবা উন্নত করার জন্য তথ্য ব্যবহার হতে পারে।</p>
+<h2>৩. পরিষেবা প্রদানকারী</h2><p>City Chat বর্তমানে Google Firebase-এর Authentication ও Firestore পরিষেবা ব্যবহার করে। সাইটে Google Analytics ট্যাগও রয়েছে, যা ওয়েবসাইটের ব্যবহার ও পারফরম্যান্স সম্পর্কে পরিসংখ্যান দিতে পারে। এসব পরিষেবা তাদের নিজস্ব শর্ত ও গোপনীয়তা নীতির অধীনে তথ্য প্রক্রিয়া করতে পারে।</p><p>Google-এর তথ্যনীতি: <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a>।</p>
+<h2>৪. বিজ্ঞাপন ও কুকি</h2><p>বর্তমানে বা ভবিষ্যতে তৃতীয় পক্ষের বিজ্ঞাপন পরিষেবা চালু করা হলে বিজ্ঞাপন প্রদানকারী কুকি বা অনুরূপ প্রযুক্তি ব্যবহার করে বিজ্ঞাপন দেখাতে, পরিমাপ করতে বা প্রাসঙ্গিকতা নির্ধারণ করতে পারে। Google বিজ্ঞাপন-সংক্রান্ত তথ্যের জন্য <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer" target="_blank">Google-এর বিজ্ঞাপন প্রযুক্তি নীতি</a> দেখুন। বিজ্ঞাপন চালুর আগে এই অংশ হালনাগাদ করা হবে।</p>
+<h2>৫. মেসেজ ও কনটেন্টের গোপনীয়তা</h2><p>ব্যক্তিগত মেসেজের জন্য অ্যাপে End-to-End Encryption ফিচার রয়েছে। তবে কী-সেটআপ, ডিভাইস, ব্যাকআপ বা ফিচারের সীমাবদ্ধতার কারণে সব পরিস্থিতিতে একই সুরক্ষা নিশ্চিত করা যায় না। গ্রুপ চ্যাট, পোস্ট, মন্তব্য ও প্রকাশ্য কনটেন্ট ব্যক্তিগত মেসেজের মতো গোপন নয়। সংবেদনশীল তথ্য শেয়ার করবেন না।</p>
+<h2>৬. তথ্য শেয়ার ও প্রকাশ</h2><p>আপনার প্রকাশ্য পোস্ট ও প্রোফাইলের কিছু তথ্য অন্য সদস্যদের কাছে দৃশ্যমান হতে পারে। পরিষেবা চালাতে প্রয়োজনীয় তথ্য Firebase/Google-এর মতো পরিষেবা প্রদানকারীর মাধ্যমে প্রক্রিয়াকৃত হতে পারে। আইনগত বাধ্যবাধকতা, নিরাপত্তা বা অপব্যবহার মোকাবিলায় প্রয়োজন হলে তথ্য প্রকাশ করা হতে পারে।</p>
+<h2>৭. সংরক্ষণ ও মুছে ফেলা</h2><p>অ্যাকাউন্ট ও কনটেন্ট পরিষেবা চালাতে যতদিন প্রয়োজন ততদিন থাকতে পারে। তথ্য মুছে ফেলা বা অ্যাকাউন্ট-সংক্রান্ত অনুরোধের জন্য <a data-city-legal="contact" href="#city-legal-contact">যোগাযোগ</a> পেজে ইমেইল করুন। কিছু তথ্য ব্যাকআপ, নিরাপত্তা, বিরোধ নিষ্পত্তি বা আইনগত কারণে সীমিত সময় থাকতে পারে।</p>
+<h2>৮. আপনার পছন্দ ও দায়িত্ব</h2><p>প্রোফাইল সেটিংসের মাধ্যমে শেয়ার করা তথ্য নিয়ন্ত্রণ করুন, ডিভাইসের ব্রাউজার সেটিংস থেকে কুকি/স্টোরেজ নিয়ন্ত্রণ করুন এবং অন্যের ব্যক্তিগত তথ্য অনুমতি ছাড়া প্রকাশ করবেন না।</p>
+<h2>৯. শিশু ও অপ্রাপ্তবয়স্ক ব্যবহারকারী</h2><p>যে বয়সে আপনার দেশের আইন অনুযায়ী অনলাইন পরিষেবা ব্যবহারের অনুমতি রয়েছে তা মেনে চলুন। অপ্রাপ্তবয়স্ক হলে অভিভাবক/আইনগত অভিভাবকের পরামর্শ ও অনুমতি নিন। শিশুদের ব্যক্তিগত তথ্য অপ্রয়োজনীয়ভাবে শেয়ার করবেন না।</p>
+<h2>১০. নিরাপত্তা ও পরিবর্তন</h2><p>তথ্য সুরক্ষায় যুক্তিসঙ্গত ব্যবস্থা নেওয়া হয়, তবে ইন্টারনেটে কোনো ব্যবস্থাই শতভাগ নিরাপত্তার নিশ্চয়তা দেয় না। এই নীতি পরিবর্তিত হলে এই পেজে নতুন তারিখসহ প্রকাশ করা হবে।</p>
+<h2>১১. যোগাযোগ</h2><p>গোপনীয়তা বা তথ্য-সংক্রান্ত অনুরোধ: <a href="mailto:city37215@gmail.com">city37215@gmail.com</a>।</p>
+<button type="button" class="cityLegalBack" data-city-legal-back>← City Chat-এ ফিরে যান</button></article><article class="cityLegalArticle" id="city-legal-terms" data-city-legal-page="terms" hidden><h1>ব্যবহারের শর্তাবলি</h1><p class="muted">সর্বশেষ হালনাগাদ: ১৭ ডিসেম্বর ২০২৬</p>
+<p>City Chat ব্যবহার বা অ্যাকাউন্ট তৈরি করার মাধ্যমে আপনি এই শর্তাবলি এবং <a data-city-legal="privacy" href="#city-legal-privacy">গোপনীয়তা নীতি</a> মেনে চলতে সম্মত হন। সম্মত না হলে পরিষেবাটি ব্যবহার করবেন না।</p>
+<h2>১. অ্যাকাউন্ট</h2><ul><li>সঠিক ও হালনাগাদ তথ্য দিন।</li><li>নিজের অ্যাকাউন্ট ও পাসওয়ার্ড নিরাপদ রাখুন; অন্যের অ্যাকাউন্ট ব্যবহার করবেন না।</li><li>অ্যাকাউন্টের মাধ্যমে হওয়া কার্যকলাপের দায়িত্ব আপনার।</li><li>অ্যাকাউন্টে অননুমোদিত প্রবেশ সন্দেহ হলে দ্রুত যোগাযোগ করুন।</li></ul>
+<h2>২. গ্রহণযোগ্য ব্যবহার</h2><p>অবৈধ, প্রতারণামূলক, হয়রানিমূলক, হুমকিমূলক, ঘৃণামূলক, যৌন শোষণমূলক, সহিংসতা উসকে দেয় এমন, স্প্যাম বা অন্যের অধিকার লঙ্ঘনকারী কাজ করা যাবে না। অন্যের ব্যক্তিগত তথ্য অনুমতি ছাড়া প্রকাশ করবেন না।</p>
+<h2>৩. ব্যবহারকারীর কনটেন্ট</h2><p>আপনার পোস্ট, ছবি, মন্তব্য ও অন্যান্য কনটেন্টের দায়িত্ব আপনার। কনটেন্ট পোস্ট করার অধিকার আপনার থাকতে হবে। আপনি City Chat-কে পরিষেবা পরিচালনা, প্রদর্শন ও সংরক্ষণের জন্য কনটেন্ট ব্যবহারের সীমিত অনুমতি দেন। আপনার কনটেন্টের মালিকানা আপনার কাছেই থাকে।</p>
+<h2>৪. মডারেশন ও অ্যাকাউন্ট ব্যবস্থা</h2><p>নির্দেশিকা বা আইন ভঙ্গকারী কনটেন্ট সীমিত, সরানো বা অ্যাকাউন্ট সাময়িক/স্থায়ীভাবে বন্ধ করা হতে পারে। নিরাপত্তা, রক্ষণাবেক্ষণ বা অপব্যবহার প্রতিরোধে কিছু ফিচার সীমিত বা পরিবর্তন করা হতে পারে।</p>
+<h2>৫. বিজ্ঞাপন</h2><p>ভবিষ্যতে সাইটে বিজ্ঞাপন বা স্পনসর করা কনটেন্ট দেখানো হতে পারে। বিজ্ঞাপনকে সাধারণ পোস্ট বা সিস্টেম বাটনের সঙ্গে বিভ্রান্তিকরভাবে মিশিয়ে দেখানো হবে না। বিজ্ঞাপনে ক্লিক করার জন্য ব্যবহারকারীকে চাপ দেওয়া বা প্রণোদনা দেওয়া যাবে না।</p>
+<h2>৬. তৃতীয় পক্ষের পরিষেবা</h2><p>লগইন, ডেটা সংরক্ষণ, অ্যানালিটিক্স বা অন্যান্য ফিচারে তৃতীয় পক্ষের পরিষেবা ব্যবহার হতে পারে। তাদের পরিষেবার প্রাপ্যতা ও নিজস্ব শর্ত City Chat-এর নিয়ন্ত্রণে নয়।</p>
+<h2>৭. পরিষেবার প্রাপ্যতা ও দায়সীমা</h2><p>পরিষেবা “যেমন আছে” ভিত্তিতে দেওয়া হয়। নিরবচ্ছিন্ন, ত্রুটিমুক্ত বা সব সময় ডেটা অক্ষত থাকার নিশ্চয়তা দেওয়া হয় না। আইন যে সীমা অনুমোদন করে, সেই সীমার মধ্যে পরিষেবা ব্যবহারের ফলে সৃষ্ট ক্ষতির দায় সীমিত থাকবে।</p>
+<h2>৮. শর্ত পরিবর্তন</h2><p>প্রয়োজন হলে এই শর্তাবলি পরিবর্তন করা হতে পারে। পরিবর্তিত শর্ত এই পেজে প্রকাশের পর কার্যকর হবে।</p>
+<h2>৯. যোগাযোগ</h2><p>শর্তাবলি সম্পর্কে প্রশ্ন: <a href="mailto:city37215@gmail.com">city37215@gmail.com</a>।</p>
+<button type="button" class="cityLegalBack" data-city-legal-back>← City Chat-এ ফিরে যান</button></article><article class="cityLegalArticle" id="city-legal-community-guidelines" data-city-legal-page="community-guidelines" hidden><h1>কমিউনিটি নির্দেশিকা</h1><p class="muted">সর্বশেষ হালনাগাদ: ১৭ ডিসেম্বর ২০২৬</p>
+<p>City Chat সবার জন্য সম্মানজনক ও নিরাপদ কমিউনিটি গড়তে চায়। পোস্ট, মন্তব্য, ছবি, স্টোরি, ব্যক্তিগত ও গ্রুপ মেসেজে নিচের নির্দেশিকা মেনে চলুন।</p>
+<h2>১. সম্মান দেখান</h2><ul><li>ব্যক্তিগত আক্রমণ, অপমান, হুমকি বা হয়রানি করবেন না।</li><li>ধর্ম, জাতীয়তা, লিঙ্গ, পরিচয় বা অন্য বৈশিষ্ট্য নিয়ে ঘৃণা ছড়াবেন না।</li><li>বারবার অনাকাঙ্ক্ষিত মেসেজ পাঠিয়ে কাউকে বিরক্ত করবেন না।</li></ul>
+<h2>২. নিরাপত্তা বজায় রাখুন</h2><ul><li>সহিংসতা, আত্মক্ষতি, বিপজ্জনক কাজ বা অপরাধে উৎসাহ দেবেন না।</li><li>অন্যের ঠিকানা, ফোন, ইমেইল, ছবি বা ব্যক্তিগত তথ্য অনুমতি ছাড়া প্রকাশ করবেন না।</li><li>প্রতারণা, ফিশিং, ম্যালওয়্যার বা ক্ষতিকর লিংক শেয়ার করবেন না।</li><li>শিশুদের নিরাপত্তা ও ব্যক্তিগত গোপনীয়তাকে অগ্রাধিকার দিন।</li></ul>
+<h2>৩. সঠিক ও বৈধ কনটেন্ট দিন</h2><ul><li>ভুয়া পরিচয়, প্রতারণামূলক দাবি বা বিভ্রান্তিকর তথ্য ছড়াবেন না।</li><li>অন্যের কপিরাইট, ট্রেডমার্ক বা সৃজনশীল কাজের অধিকার সম্মান করুন।</li><li>স্প্যাম, অপ্রাসঙ্গিক প্রচার বা বারবার একই পোস্ট করবেন না।</li><li>অশ্লীল, শোষণমূলক বা বেআইনি কনটেন্ট পোস্ট করবেন না।</li></ul>
+<h2>৪. বিজ্ঞাপনের সততা</h2><p>ভুয়া ট্রাফিক তৈরি, নিজের বা অন্যের বিজ্ঞাপনে ক্লিক করতে বলা, ক্লিক বিনিময়, বট ব্যবহার বা বিজ্ঞাপনকে ভুলভাবে উপস্থাপন করা নিষিদ্ধ।</p>
+<h2>৫. রিপোর্ট ও ব্যবস্থা</h2><p>কোনো কনটেন্ট বা ব্যবহারকারী এই নির্দেশিকা ভঙ্গ করলে লিংক ও সংক্ষিপ্ত বিবরণসহ <a href="mailto:city37215@gmail.com">city37215@gmail.com</a>-এ জানান। আমরা বিষয়টি পর্যালোচনা করে কনটেন্ট সরানো, অ্যাকাউন্ট সীমিত করা বা অন্য উপযুক্ত ব্যবস্থা নিতে পারি।</p>
+<h2>৬. সবার দায়িত্ব</h2><p>পোস্ট করার আগে ভাবুন—এটি কি সত্য, নিরাপদ এবং অন্যের প্রতি সম্মানজনক? ভালো কমিউনিটি গড়তে প্রত্যেক সদস্যের সহযোগিতা প্রয়োজন।</p>
+<button type="button" class="cityLegalBack" data-city-legal-back>← City Chat-এ ফিরে যান</button></article></main></div>
+
+<script>
+(function(){
+ const view=document.getElementById('cityLegalView'); if(!view)return;
+ const app=document.getElementById('app'), gate=document.getElementById('authGate');
+ const pages=[...view.querySelectorAll('[data-city-legal-page]')];
+ function show(key, push=true){const page=pages.find(p=>p.dataset.cityLegalPage===key);if(!page)return;if(app)app.hidden=true;if(gate)gate.hidden=true;view.hidden=false;pages.forEach(p=>p.hidden=p!==page);if(push)history.pushState({cityLegal:key},'', '#city-legal-'+key);window.scrollTo(0,0);}
+ function home(push=true){view.hidden=true;pages.forEach(p=>p.hidden=true);if(app)app.hidden=false;if(gate)gate.hidden=false;if(push)history.pushState({cityLegal:null},'',location.pathname+location.search);window.scrollTo(0,0);}
+ document.addEventListener('click',e=>{const a=e.target.closest('a[data-city-legal]');if(a){e.preventDefault();show(a.dataset.cityLegal);return;}if(e.target.closest('[data-city-legal-back]')){e.preventDefault();home();return;}if(e.target.closest("a[href='#city-home']")){e.preventDefault();home();}});
+ window.addEventListener('popstate',()=>{const m=location.hash.match(/^#city-legal-(about|contact|privacy|terms|community-guidelines)$/);if(m)show(m[1],false);else home(false);});
+ const m=location.hash.match(/^#city-legal-(about|contact|privacy|terms|community-guidelines)$/);if(m)show(m[1],false);
+})();
+</script>
+
 </body>
 </html>
