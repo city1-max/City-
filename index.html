@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1877f2">
+<meta name="description" content="City Chat — বন্ধু, পোস্ট ও মেসেজের কমিউনিটি">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>City Chat</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2018%22%3E%3Crect%20width%3D%2230%22%20height%3D%2218%22%20rx%3D%223%22%20fill%3D%22%23006a4e%22/%3E%3Ccircle%20cx%3D%2213.5%22%20cy%3D%229%22%20r%3D%226%22%20fill%3D%22%23f42a41%22/%3E%3C/svg%3E">
 <script>try{var _d=document.documentElement.classList;if(localStorage.getItem('cityDark')==='1')_d.add('dark');if(localStorage.getItem('citySaver')==='1')_d.add('saver');}catch(e){}</script>
@@ -578,6 +582,7 @@
       <button class="rbtn" id="menuBtn" type="button" title="মেনু"><svg class=" flagIc" viewBox="0 0 24 24"><rect x="0" y="4.8" width="24" height="14.4" rx="2.2" fill="#006a4e"/><circle cx="10.8" cy="12" r="4.8" fill="#f42a41"/><g transform="translate(5.4 5.4) scale(.55)" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></g></svg></button>
     </div>
     <div id="menuPop" hidden>
+      <button class="hbtn" id="installAppBtn" type="button">📲 অ্যাপ ইনস্টল / Download App</button>
       <button class="hbtn" id="dmBtn" type="button">💬 মেসেজ</button>
       <button class="hbtn" id="groupBtn" type="button">👪 গ্রুপ চ্যাট</button>
       <button class="hbtn" id="profileBtn" type="button">👤 আমার প্রোফাইল</button>
@@ -4739,6 +4744,47 @@
  document.addEventListener('click',e=>{const a=e.target.closest('a[data-city-legal]');if(a){e.preventDefault();show(a.dataset.cityLegal);return;}if(e.target.closest('[data-city-legal-back]')){e.preventDefault();home();return;}if(e.target.closest("a[href='#city-home']")){e.preventDefault();home();}});
  window.addEventListener('popstate',()=>{const m=location.hash.match(/^#city-legal-(about|contact|privacy|terms|community-guidelines)$/);if(m)show(m[1],false);else home(false);});
  const m=location.hash.match(/^#city-legal-(about|contact|privacy|terms|community-guidelines)$/);if(m)show(m[1],false);
+})();
+</script>
+
+
+<script>
+// City Chat PWA install support
+(function(){
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('installAppBtn');
+  if (!installBtn) return;
+  function isStandalone(){
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  function refreshButton(){
+    if (isStandalone()) { installBtn.textContent = '✓ City Chat ইনস্টল করা আছে'; installBtn.disabled = true; }
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferredPrompt = e;
+    installBtn.hidden = false; installBtn.disabled = false;
+    installBtn.textContent = '📲 অ্যাপ ইনস্টল / Download App';
+  });
+  installBtn.addEventListener('click', async function(){
+    if (isStandalone()) { alert('City Chat ইতিমধ্যে ইনস্টল করা আছে।'); return; }
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      refreshButton();
+      return;
+    }
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      alert('Safari-এর Share বাটনে চাপুন, তারপর “Add to Home Screen” নির্বাচন করুন।');
+    } else {
+      alert('Chrome-এর ⋮ মেনু খুলে “ অ্যাপ ইনস্টল করুন ” অথবা “Add to Home screen” নির্বাচন করুন। HTTPS ঠিকানা থেকে সাইটটি খুলুন।');
+    }
+  });
+  window.addEventListener('appinstalled', refreshButton);
+  refreshButton();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(err){ console.warn('Service worker registration failed:', err); }); });
+  }
 })();
 </script>
 
